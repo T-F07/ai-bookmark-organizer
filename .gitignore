@@ -155,3 +155,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Project-specific generated and private files
+node_modules/
+dist/
+.npm-cache/
+artifacts/
+*.log
+.env
+.env.*
+playwright-report/
+test-results/
+.vitest/

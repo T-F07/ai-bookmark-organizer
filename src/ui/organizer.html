@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 书签整理 · 批量整理</title><link rel="stylesheet" href="style.css"></head>
+<body data-view="organizer" class="organizer-page">
+<main class="wide organizer-shell">
+  <header class="page-header"><div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><span class="tag">AI 书签整理 · 批量工作台</span><h1>让已有书签，各归其位</h1></div></div><button data-options type="button" class="secondary">整理设置 <span aria-hidden="true">↗</span></button></header>
+  <div class="workflow-strip" aria-label="整理流程"><span><b>1</b> 自动备份</span><span aria-hidden="true">→</span><span><b>2</b> 分析预览</span><span aria-hidden="true">→</span><span><b>3</b> 确认移动</span></div>
+  <p id="library-flow" class="muted" hidden>1 选择范围 → 2 生成目录草案 → 3 调整草案 → 4 批量分类 → 5 最终预览 → 6 双重备份 → 7 创建目录与移动</p>
+  <p id="status" class="feedback" role="status" aria-live="polite">读取书签与任务…</p>
+  <section class="stats-card" aria-label="书签概览"><div><span class="eyebrow">你的书签概览</span><p id="stats" class="muted"></p></div><span class="subtle-badge">仅使用现有文件夹</span></section>
+
+  <div class="workspace-grid">
+    <section class="settings-card scope-card">
+      <div class="section-heading"><span class="step" aria-hidden="true">01</span><div><h2>选择整理范围</h2><p class="muted">先备份、再预览，确认之前不移动。</p></div></div>
+      <label>整理方式<select id="mode"><option value="B">模式 B · 按现有文件夹归位</option><option value="A">模式 A · 智能设计新分类</option></select></label>
+      <div id="library-target" hidden><label>新容器建在哪里？<select id="library-parent"></select></label><label>容器名称<input id="library-title" value="智能整理" maxlength="100"></label><p class="muted">新分类统一建在容器内，最多两层。不会重命名或删除原有文件夹。</p></div>
+      <div class="grid">
+        <label>想整理哪些书签？<select id="scope"><option value="scattered">根目录散落的书签</option><option value="recent">最近新增的书签</option><option value="all">全部重新核对</option></select></label>
+        <label>限定文件夹<select id="scope-root"></select></label>
+        <label>最近新增时间<select id="days"><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="custom">自定义</option></select></label>
+        <div class="grid date-range"><label>起始时间<input id="since" type="datetime-local"></label><label>结束时间<input id="until" type="datetime-local"></label></div>
+      </div>
+      <p class="muted">“散落”指书签栏或其他书签根目录的链接；文件夹内请选“最近新增”或“全部核对”。</p>
+      <label class="check lock-note"><input type="checkbox" checked disabled><span>保护原有文件夹<small>模式 B 不新建目录；模式 A 仅在确认后创建草案目录，不改名或删除原有文件夹。</small></span></label>
+      <label class="check notice consent-card"><input type="checkbox" id="batch-consent"><span>同意发送所选范围的标题和脱敏链接给 AI<small>开始前自动下载 HTML 备份并保存本机快照，分析完成后由我确认是否移动。</small></span></label>
+      <button id="start" type="button" class="full-width">备份并开始分析 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="settings-card task-card">
+      <div class="section-heading"><span class="step" aria-hidden="true">02</span><div><h2>进度与恢复</h2><p class="muted">随时暂停，回来可以继续。</p></div></div>
+      <label>最近的任务<select id="task-select"></select></label>
+      <p id="task-info" class="task-info" role="status" aria-live="polite">暂无任务</p>
+      <progress id="progress" max="100" value="0" aria-label="整理任务进度"></progress>
+      <div class="actions task-actions"><button id="pause" type="button" class="secondary" disabled>暂停</button><button id="resume" type="button" class="secondary" disabled>继续 / 重试</button><button id="apply" type="button" disabled>确认按预览移动</button></div>
+      <div class="actions task-secondary"><button id="undo" type="button" class="secondary" disabled>撤销本次整理</button><button id="discard" type="button" class="text-button" disabled>结束未移动的任务</button></div>
+      <button id="creation-retry" type="button" class="secondary" hidden>人工确认：目录尚未创建</button>
+      <div class="safety-note"><strong>有退路，再整理</strong><p class="muted">保留最近两次快照。撤销遇到后续修改会停止，避免覆盖。HTML 仅作备份，请勿重复导入。</p></div>
+    </section>
+  </div>
+
+  <section id="library-draft" class="settings-card" hidden><div class="section-heading"><div><h2>目录草案</h2><p class="muted">可改名、修改父目录、合并或删除。任何改动都必须重新分类，旧映射不会沿用。</p></div></div><p id="draft-version" class="muted"></p><div class="table-wrap"><table><thead><tr><th>编号</th><th>名称</th><th>父目录</th><th>合并 / 删除去向</th><th>操作</th></tr></thead><tbody id="draft-rows"></tbody></table></div><div class="actions"><button id="draft-add" type="button" class="secondary">增加目录</button><button id="draft-save" type="button" class="secondary">保存草案（清空旧分类）</button><button id="draft-lock" type="button">确认草案并分类</button><button id="draft-reopen" type="button" class="secondary">返回修改（重新分类）</button></div></section>
+
+  <section class="settings-card preview-card">
+    <div class="section-heading preview-heading"><div><h2>分类预览</h2><p class="muted">核对每条建议，再执行原地移动。</p></div><span class="subtle-badge">保留原始添加时间</span></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">书签</th><th scope="col">原文件夹</th><th scope="col">建议位置</th><th scope="col">评分</th><th scope="col">状态</th></tr></thead><tbody id="preview"></tbody></table></div>
+    <div class="actions pagination"><button id="previous" type="button" class="secondary">← 上一页</button><span id="page-info" class="muted"></span><button id="next" type="button" class="secondary">下一页 →</button></div>
+  </section>
+</main>
+<script type="module" src="../ui.js"></script>
+</body>
+</html>

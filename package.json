@@ -1,0 +1,25 @@
+{
+  "name": "ai-bookmark-organizer",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Event-driven MV3 bookmark organizer with safe library building and reversible native moves",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "check": "npm run typecheck && npm test",
+    "test:unit": "npm run build && vitest run",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.1.4",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "@playwright/test": "1.65.2"
+  }
+}

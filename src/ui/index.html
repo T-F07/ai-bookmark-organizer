@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 智能收藏</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="popup" class="popup">
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><h1>AI 智能收藏</h1><p class="tag">让每个好网页，都有好位置</p></div></div>
+      <button data-options type="button" class="secondary quiet-button" aria-label="打开设置">设置</button>
+    </header>
+
+    <p id="status" role="status" aria-live="polite" class="feedback">正在读取当前页面…</p>
+    <form id="quick-form" class="quick-form">
+      <div class="page-card">
+        <div class="eyebrow-row"><span class="eyebrow">当前网页</span><details class="title-editor"><summary>改名</summary><label>书签名称<input id="title" maxlength="500" required autocomplete="off"></label></details></div>
+        <p id="page-title" class="page-title">正在读取网页…</p>
+        <p id="page-url" class="muted page-url"></p>
+      </div>
+
+      <div class="folder-field">
+        <label for="folder" class="field-heading">保存位置 <span id="ai-badge" class="ai-badge" hidden>✨ AI 推荐</span></label>
+        <select id="folder" required aria-describedby="recommendation"></select>
+        <p id="recommendation" class="muted recommendation">只使用你的现有文件夹。</p>
+      </div>
+      <div class="actions quick-actions">
+        <button id="recommend" type="button" class="secondary">重新推荐</button>
+        <button id="save" type="submit" disabled>确认保存 <span class="key-hint" aria-hidden="true">↵</span></button>
+      </div>
+    </form>
+
+    <div class="native-summary"><span class="status-dot" aria-hidden="true"></span><p id="native-info" class="notice">正在读取收藏方式…</p></div>
+    <p id="native-result" class="muted native-result"></p>
+    <nav class="popup-tools" aria-label="书签工具">
+      <button data-organizer type="button" class="secondary tool-card"><span aria-hidden="true">▦</span> 批量整理 / 撤销 <span class="tool-arrow" aria-hidden="true">↗</span></button>
+      <button id="scan" type="button" class="secondary tool-card"><span aria-hidden="true">▤</span> 书签统计 <span class="tool-arrow" aria-hidden="true">↗</span></button>
+    </nav>
+    <p id="stats" class="muted popup-stats" role="status" aria-live="polite"></p>
+    <footer class="popup-footer">
+      <p id="shortcut-status" role="status">正在检查快捷键…</p><span aria-hidden="true">·</span>
+      <button id="copy-shortcut" type="button" class="text-button" title="复制快捷键设置地址，粘贴到浏览器地址栏后更改">变更</button>
+      <input id="shortcut-address" class="shortcut-address" readonly value="chrome://extensions/shortcuts" aria-label="快捷键设置地址" hidden>
+    </footer>
+  </main>
+  <script type="module" src="../ui.js"></script>
+</body>
+</html>

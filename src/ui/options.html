@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 书签整理 · 设置</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="options" class="options-page">
+<main class="settings-shell">
+  <header class="page-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><span class="tag">AI 书签整理 · 设置</span><h1>按你的习惯，轻松收藏</h1></div></div>
+    <button data-organizer type="button" class="secondary">整理书签 <span aria-hidden="true">↗</span></button>
+  </header>
+  <div class="onboarding"><span class="pin-symbol" aria-hidden="true">⌁</span><p><strong>先把图标固定到工具栏</strong><span>点击浏览器右上角的拼图，再点本插件旁的图钉。</span></p></div>
+  <p id="status" class="feedback" role="status" aria-live="polite" hidden>正在读取你的设置…</p>
+
+  <form id="settings-form">
+    <section class="settings-card">
+      <div class="section-heading"><span class="step" aria-hidden="true">01</span><div><h2>连接 AI 服务</h2><p class="muted">选好服务，粘贴密钥，就能开始。</p></div></div>
+      <label for="provider">你想使用哪家的 AI？</label><select id="provider"></select>
+      <p class="help-row"><a id="key-link" target="_blank" rel="noopener noreferrer">去官网获取密钥 <span aria-hidden="true">↗</span></a><span id="custom-key-help" class="muted" hidden>向服务商索取密钥、接口地址和模型名称。</span></p>
+      <div id="custom-service" class="custom-service" hidden>
+        <label for="base-url">服务商提供的接口地址（Base URL）</label><input id="base-url" type="url" required placeholder="https://你的服务商地址/v1">
+        <label for="model">模型名称</label><input id="model" required maxlength="200" placeholder="填写服务商提供的模型名称">
+      </div>
+      <label for="api-key">连接密钥 <span class="label-meta">API Key</span></label>
+      <input id="api-key" type="password" autocomplete="off" placeholder="粘贴密钥；已保存过可留空" aria-describedby="key-state">
+      <p id="key-state" class="muted"></p>
+      <label class="check"><input id="remember" type="checkbox"><span>记住密钥，下次不用重新填写<small>仅保存在本机扩展存储，不是密码保险箱；不勾选则只在本次会话有效。</small></span></label>
+      <label class="check notice consent-card"><input id="consent" type="checkbox"><span>同意将待分类网页信息发送给所选 AI 服务<small>只发送标题、链接和短简介，不发送正文、Cookie 或浏览历史。可能产生 API 费用。</small></span></label>
+      <div class="actions"><button type="button" id="test-ai">测试能不能连接</button><button type="button" id="clear-key" class="secondary">忘记密钥</button></div>
+      <p id="settings-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <p class="muted footnote">测试只用示例数据，不保存设置。首次连接时，请核对并允许浏览器的域名授权。</p>
+    </section>
+
+    <section class="settings-card">
+      <div class="section-heading"><span class="step" aria-hidden="true">02</span><div><h2>选择整理习惯</h2><p class="muted">保留熟悉的分类，让 AI 帮你归位。</p></div></div>
+      <fieldset class="rule-cards"><legend>文件夹怎么处理</legend>
+        <label class="rule-card"><input id="rule-existing" name="folder-rule" type="radio" value="existing" checked><span><strong>严格按我现有的文件夹分类</strong><small>只移动书签，不新建、不改名、不删除文件夹。</small></span></label>
+        <label class="rule-card"><input id="rule-new" name="folder-rule" type="radio" value="expand"><span><strong>允许 AI 帮我建新文件夹</strong><small>仅授权我在批量工作台主动启动智能建库。日常快存和星星收藏仍只使用现有文件夹。</small></span></label>
+      </fieldset>
+      <label for="candidate-root">整理到哪一组文件夹？</label><select id="candidate-root"></select>
+      <p class="muted">AI 只会使用这组下面已有的分类。</p>
+      <label for="fallback">AI 拿不准时，统一放哪里？</label><select id="fallback" required></select>
+      <p class="muted">日常收藏使用此位置。没有目录可先授权智能建库，建好后再回来选择；建库任务自带待核对目录。</p>
+      <div class="field-heading privacy-heading"><h3>哪些文件夹不让 AI 读取？</h3><span class="label-meta">保护隐私</span></div>
+      <p class="muted">勾选后，该文件夹及所有子文件夹均不发给 AI，也不作为分类目标。</p>
+      <div id="privacy-folders" class="privacy-list" role="group" aria-label="不让 AI 读取的文件夹"></div>
+    </section>
+
+    <section class="settings-card">
+      <div class="section-heading"><span class="step" aria-hidden="true">03</span><div><h2>选择收藏方式</h2><p class="muted">习惯点星星，或想先看一眼，都可以。</p></div></div>
+      <label class="check"><input id="native-capture" type="checkbox"><span>点浏览器星星收藏时，自动分类<small>完成后图标显示绿色 OK。近期同步或其他插件新建的收藏也可能触发；批量导入和整理时暂停。</small></span></label>
+      <fieldset class="rule-cards"><legend>点击本插件图标时</legend>
+        <label class="rule-card"><input id="save-confirm" name="quick-save-mode" type="radio" checked><span><strong>先让我确认一下再存</strong><small>预览推荐位置，调整后按回车保存。</small></span></label>
+        <label class="rule-card"><input id="save-direct" name="quick-save-mode" type="radio"><span><strong>直接自动存好</strong><small>明确时直接归类，不确定时先放到待核对位置。</small></span></label>
+      </fieldset>
+      <label class="check"><input id="strict" type="checkbox"><span>更严格地隐藏链接信息<small>移除全部查询参数，可能影响分类准确度；实际收藏的网址不变。默认只去除追踪信息。</small></span></label>
+    </section>
+
+    <details id="advanced-options" class="settings-details">
+      <summary><span>高级开发者选项</span><span class="summary-meta">普通用户无需修改</span></summary>
+      <div class="details-content"><div class="grid">
+        <label>每次处理的书签数<input id="batch-size" type="number" min="1" max="100" required></label>
+        <label>同时进行的请求数<input id="concurrency" type="number" min="1" max="4" required></label>
+        <label>分类分数下限（0～1）<input id="confidence" type="number" min="0" max="1" step="0.01" required></label>
+        <label>直接保存所需分数<input id="auto-threshold" type="number" min="0" max="1" step="0.01" required></label>
+      </div><p class="muted">单次超时 25 秒，其他参数使用服务默认值。分数不是统计正确率；不影响后台按需运行。</p></div>
+    </details>
+
+    <div class="save-bar"><div><strong>准备好了？</strong><p class="muted">保存后即按你的选择工作。</p></div><div class="actions"><button data-organizer type="button" class="secondary">去整理书签</button><button type="submit" id="save-settings">保存设置，开始使用 <span aria-hidden="true">→</span></button></div></div>
+    <p id="save-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+  </form>
+
+    <details id="shortcut-panel" class="shortcut-box settings-details">
+      <summary><span>快捷键</span><span class="summary-meta">查看或更改</span></summary>
+      <div class="details-content"><p id="shortcut-status" role="status">正在检查实际快捷键…</p>
+        <div class="actions"><input id="shortcut-address" readonly value="chrome://extensions/shortcuts" aria-label="快捷键设置地址"><button id="copy-shortcut" type="button" class="secondary">复制设置地址</button></div>
+        <p class="muted">粘贴到浏览器地址栏后更改。建议 Alt+Shift+S；Mac 使用 Command+Shift+S。</p>
+      </div>
+    </details>
+
+  <section class="partner-section settings-card"><div class="section-heading"><div><h2>推荐模型服务与合作支持</h2><p class="muted">合作会明确标注，服务由你选择，密钥始终由你掌控。</p></div></div><div id="partners"></div></section>
+  <p class="page-footnote">AI 书签整理 · 按需运行，尊重你的分类与隐私。</p>
+</main>
+<script type="module" src="../ui.js"></script>
+</body>
+</html>
