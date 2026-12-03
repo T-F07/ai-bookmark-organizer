@@ -143,7 +143,7 @@ export interface CreateFolderIntent {
   tempId: string; parentId: string; title: string; status: 'creating'; at: number;
   before: string; beforeChildren: string[];
 }
-export interface CreatedFolder { tempId: string; id: string; parentId: string; title: string; dateAdded: number | null; }
+export interface CreatedFolder { tempId: string; id: string; parentId: string; title: string; dateAdded: number | null; status: 'created'; }
 export interface LibraryState {
   version: number; parentId: string; containerTitle: string;
   aliases: Record<string, string>; plan: LibraryPlan | null; locked: boolean;

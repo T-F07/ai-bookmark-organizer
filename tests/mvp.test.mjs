@@ -177,7 +177,7 @@ test('mode A API pipeline sends domains then sanitized paths, gates writes on bo
     assert.ok(h.state.moves.every(m=>m.parentId===task.library.createdMap.f2));
     const created=task.library.createdFolders.map(f=>f.id);
     await h.ok('TASK_UNDO',{id:task.id});task=await libraryFinish(h,task.id);
-    assert.deepEqual(h.state.tree,original);assert.deepEqual(h.state.removes,created.reverse());
+    assert.deepEqual(h.state.tree,original);assert.deepEqual(h.state.removes,[created[2],created[3],created[1],created[0]]);
   }finally{h.close();}
 });
 

@@ -53,7 +53,7 @@ npx playwright install chromium
 npm run test:e2e
 ~~~
 
-**本地验证：78 项既有 Node 单元/集成测试通过。新增 Vitest 和 Playwright 测试脚本已配置，但依赖下载安装因 npm registry 超时失败，本地未完成运行，不能标为通过。** 详见 [Phase 2 报告](docs/PHASE2_REPORT.md)。GitHub Actions 配置已提交，其状态以 Actions 实际运行结果为准。
+**本地验证：78 项既有 Node 单元/集成测试通过。新增 Vitest 和 Playwright 测试脚本已配置，但依赖下载安装因 npm registry 超时失败，本地未完成运行，不能标为通过。** 详见 [Phase 2 报告](docs/PHASE2_REPORT.md)。GitHub Actions 首轮已通过新增 Vitest 步骤；Chromium/E2E 及后续修正以 Actions 实际结果为准。
 
 **Local status: 78 existing Node tests pass. The new Vitest and Playwright suites are configured but NOT locally verified because dependency downloads timed out.** See the report and actual Actions results; do not interpret source upload as a verified production release.
 

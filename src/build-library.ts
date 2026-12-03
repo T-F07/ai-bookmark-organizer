@@ -126,7 +126,7 @@ async function reconcileCreate(store: CoreStore, api: LibraryAPI, task: Organize
   const candidate = matches[0];
   if (matches.length !== 1 || !candidate || intent.beforeChildren.includes(candidate.id) || candidate.dateAdded === null || candidate.dateAdded < intent.at - 1000 || tree.childOrder[candidate.id]?.length || await fingerprintInventory(scanTree(stripFolder(raw, candidate.id))) !== intent.before) throw new Error('目录创建断点无法唯一确认，已暂停。请核对后使用人工恢复入口，绝不自动重复创建。');
   a.createdMap[intent.tempId] = candidate.id;
-  a.createdFolders.push({ tempId: intent.tempId, id: candidate.id, parentId: intent.parentId, title: intent.title, dateAdded: candidate.dateAdded });
+  a.createdFolders.push({ tempId: intent.tempId, id: candidate.id, parentId: intent.parentId, title: intent.title, dateAdded: candidate.dateAdded, status: 'created' });
   a.preCreateIntent = null; task.expected = await fingerprintInventory(tree); await store.saveTask(task);
 }
 export async function confirmCreateRetry(store: CoreStore, api: LibraryAPI, task: OrganizeTask): Promise<OrganizeTask> {
@@ -221,8 +221,12 @@ export async function libraryMutation(store: CoreStore, api: LibraryAPI, task: O
         a.rollbackStage = 'folders';
       }
     } else {
-      // Creation is parent-first, so reverse creation is a strict child-first traversal.
-      const f: CreatedFolder | undefined = [...a.createdFolders].reverse()[a.cleanupCursor];
+      // Sort globally by depth, not merely reverse creation: all second-level
+      // categories must precede every first-level category, then the container.
+      const parents = new Map(a.createdFolders.map(f => [f.id, f.parentId]));
+      const depth = (id: string): number => { let n=0, p=parents.get(id); while(p && parents.has(p)) { n++; p=parents.get(p); } return n; };
+      const ordered = [...a.createdFolders].reverse().sort((x,y)=>depth(y.id)-depth(x.id));
+      const f: CreatedFolder | undefined = ordered[a.cleanupCursor];
       if (!f) { task.phase = 'undone'; await store.saveTask(task); return task; }
       const current = tree.folders.find(n => n.id === f.id);
       if (!current || current.title !== f.title || current.parentId !== f.parentId || current.dateAdded !== f.dateAdded || tree.childOrder[f.id]?.length || !current.writable) {

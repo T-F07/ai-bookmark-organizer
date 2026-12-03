@@ -44,7 +44,7 @@ test('ambiguous same-name recovery stops and never creates duplicates',async()=>
 });
 test('two-phase rollback restores the exact tree then deletes children before parents',async()=>{
   const h=mock(),before=await h.api.getTree();let t=await finish(h,await ready(h));const ids=t.library.createdFolders.map(f=>f.id);
-  t=await beginLibraryUndo(h.store,h.api,t);t=await finish(h,t);expect(t.phase).toBe('undone');expect(await h.api.getTree()).toEqual(before);expect(h.removed).toEqual(ids.reverse());
+  t=await beginLibraryUndo(h.store,h.api,t);t=await finish(h,t);expect(t.phase).toBe('undone');expect(await h.api.getTree()).toEqual(before);expect(h.removed).toEqual([ids[2],ids[3],ids[1],ids[0]]);
 });
 test('rollback keeps subsequent user bookmarks and reports retained non-empty folders',async()=>{
   const h=mock();let t=await finish(h,await ready(h));const id=t.library.createdMap.f2;
