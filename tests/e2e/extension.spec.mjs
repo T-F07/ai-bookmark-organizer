@@ -33,7 +33,10 @@ test('real MV3 mode A: draft edit, classification, physical backup, native apply
       return {parentId:parent.id,holderId:holder.id};
     });
     const options=await context.newPage();monitor(options);await options.goto(`chrome-extension://${id}/ui/options.html`);
-    await expect(options.locator('#provider')).not.toBeEmpty();await options.locator('#api-key').fill('synthetic-e2e-key');await options.locator('#consent').check();await options.locator('#rule-new').check();await options.locator('#native-capture').uncheck();
+    await expect(options.locator('#provider')).not.toBeEmpty();
+    // Keep this fixture deterministic even when the runner's browser UI is English.
+    await options.locator('#language-options').selectOption('zh-CN');await expect(options.locator('html')).toHaveAttribute('lang','zh-CN');
+    await options.locator('#api-key').fill('synthetic-e2e-key');await options.locator('#consent').check();await options.locator('#rule-new').check();await options.locator('#native-capture').uncheck();
     await options.locator('#save-settings').click();await expect(options.locator('#save-feedback')).toHaveAttribute('data-state','success');
     const before=await worker.evaluate(()=>chrome.bookmarks.getTree());
     const ordinary=await context.newPage();await context.route('https://ordinary.example/**',r=>r.fulfill({contentType:'text/html',body:'<html><head><title>Ordinary</title></head><body><h1>Ordinary</h1></body></html>'}));await ordinary.goto('https://ordinary.example/');

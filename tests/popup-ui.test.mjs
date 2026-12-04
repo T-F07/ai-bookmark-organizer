@@ -14,6 +14,7 @@ async function boot({ shortcut = '', autoSave = false, existing = true, confiden
   const dom = new DomFixture(html, { url: 'chrome-extension://popup-test/ui/index.html' });
   const saved = new Map(), requests = [];
   const chrome = {
+    i18n: { getUILanguage: () => 'zh-CN' },
     commands: { getAll: async () => [{ name: '_execute_action', shortcut }] },
     runtime: { openOptionsPage: async () => {}, getURL: path => 'chrome-extension://popup-test/' + path,
       sendMessage: async request => {

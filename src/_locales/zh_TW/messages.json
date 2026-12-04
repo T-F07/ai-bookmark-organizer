@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "AI 書籤整理"
+  },
+  "extensionDescription": {
+    "message": "使用 API 或網頁版 AI 方案整理書籤，支援預覽、備份、原地移動與復原，無常駐網頁指令碼。"
+  },
+  "actionTitle": {
+    "message": "AI 智慧收藏"
+  },
+  "contextMenuSave": {
+    "message": "AI 智慧收藏目前頁面"
+  }
+}

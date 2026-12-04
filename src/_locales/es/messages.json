@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "Organizador de marcadores IA"
+  },
+  "extensionDescription": {
+    "message": "Organiza con API o IA web. Vista previa, copias, movimientos y restauración. Sin scripts residentes en páginas."
+  },
+  "actionTitle": {
+    "message": "Guardar con IA"
+  },
+  "contextMenuSave": {
+    "message": "Guardar esta página con IA"
+  }
+}

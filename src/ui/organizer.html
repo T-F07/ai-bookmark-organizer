@@ -3,13 +3,15 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 书签整理 · 批量整理</title><link rel="stylesheet" href="style.css"></head>
 <body data-view="organizer" class="organizer-page">
 <main class="wide organizer-shell">
+  <select id="language-organizer" class="language-picker" data-language aria-label="界面语言"></select>
   <header class="page-header"><div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><span class="tag">AI 书签整理 · 批量工作台</span><h1>让已有书签，各归其位</h1></div></div><button data-options type="button" class="secondary">整理设置 <span aria-hidden="true">↗</span></button></header>
-  <div class="workflow-strip" aria-label="整理流程"><span><b>1</b> 自动备份</span><span aria-hidden="true">→</span><span><b>2</b> 分析预览</span><span aria-hidden="true">→</span><span><b>3</b> 确认移动</span></div>
+  <div class="workflow-strip" aria-label="整理流程"><span><b>1</b> 选择范围</span><span aria-hidden="true">→</span><span><b>2</b> 校验预览</span><span aria-hidden="true">→</span><span><b>3</b> 备份后执行</span></div>
   <p id="library-flow" class="muted" hidden>1 选择范围 → 2 生成目录草案 → 3 调整草案 → 4 批量分类 → 5 最终预览 → 6 双重备份 → 7 创建目录与移动</p>
   <p id="status" class="feedback" role="status" aria-live="polite">读取书签与任务…</p>
   <section class="stats-card" aria-label="书签概览"><div><span class="eyebrow">你的书签概览</span><p id="stats" class="muted"></p></div><span class="subtle-badge">仅使用现有文件夹</span></section>
 
   <div class="workspace-grid">
+    <div class="source-tabs" role="group" aria-label="选择分析方式"><label><input id="source-api" name="analysis-source" type="radio" value="api" checked><span>方式一：API 自动分析</span></label><label><input id="source-web" name="analysis-source" type="radio" value="web"><span>方式二：网页版 AI 粘贴（无需 API 密钥）</span></label></div>
     <section class="settings-card scope-card">
       <div class="section-heading"><span class="step" aria-hidden="true">01</span><div><h2>选择整理范围</h2><p class="muted">先备份、再预览，确认之前不移动。</p></div></div>
       <label>整理方式<select id="mode"><option value="B">模式 B · 按现有文件夹归位</option><option value="A">模式 A · 智能设计新分类</option></select></label>
@@ -41,11 +43,13 @@
   <section id="library-draft" class="settings-card" hidden><div class="section-heading"><div><h2>目录草案</h2><p class="muted">可改名、修改父目录、合并或删除。任何改动都必须重新分类，旧映射不会沿用。</p></div></div><p id="draft-version" class="muted"></p><div class="table-wrap"><table><thead><tr><th>编号</th><th>名称</th><th>父目录</th><th>合并 / 删除去向</th><th>操作</th></tr></thead><tbody id="draft-rows"></tbody></table></div><div class="actions"><button id="draft-add" type="button" class="secondary">增加目录</button><button id="draft-save" type="button" class="secondary">保存草案（清空旧分类）</button><button id="draft-lock" type="button">确认草案并分类</button><button id="draft-reopen" type="button" class="secondary">返回修改（重新分类）</button></div></section>
 
   <section class="settings-card preview-card">
+    <section id="web-panel" class="web-panel" hidden><h2>网页版 AI 辅助分析</h2><p id="web-stage" class="muted"></p><p class="notice">资料仍会交给你选择的网页版服务。请先查看其隐私政策，不要上传原始完整备份。插件只执行校验通过的方案。</p><label>资料批次<select id="web-parts"></select></label><label>脱敏指令与数据<textarea id="web-instructions" rows="6" readonly></textarea></label><div class="actions"><button id="web-copy" type="button">一键复制完整指令与数据</button><button id="web-export" type="button" class="secondary">导出全部资料 TXT</button></div><p class="muted">草案阶段请依次发送所有部分，再让 AI 返回一个全局草案；分类阶段每个批次各返回一个 JSON。</p><label>粘贴网页版 AI 的 JSON 结果<textarea id="web-result" rows="6" maxlength="2000000" spellcheck="false"></textarea></label><button id="web-accept" type="button">校验并生成预览</button><p id="web-feedback" role="status" aria-live="polite" class="muted"></p></section>
     <div class="section-heading preview-heading"><div><h2>分类预览</h2><p class="muted">核对每条建议，再执行原地移动。</p></div><span class="subtle-badge">保留原始添加时间</span></div>
     <div class="table-wrap"><table><thead><tr><th scope="col">书签</th><th scope="col">原文件夹</th><th scope="col">建议位置</th><th scope="col">评分</th><th scope="col">状态</th></tr></thead><tbody id="preview"></tbody></table></div>
     <div class="actions pagination"><button id="previous" type="button" class="secondary">← 上一页</button><span id="page-info" class="muted"></span><button id="next" type="button" class="secondary">下一页 →</button></div>
   </section>
 </main>
+<details class="settings-details organizer-shell"><summary>安全说明与免责声明</summary><div class="details-content"><p class="muted">本项目未经专业第三方安全审计或渗透测试，可能存在未知缺陷。</p><p class="muted">批量操作前请确认备份已下载并妥善保存；浏览器同步和其他扩展可能造成冲突。</p><p class="muted">第三方服务的费用、可用性、分类准确度和隐私政策由其提供商负责。软件依 MIT 许可证按现状提供，不附带担保。</p></div></details>
 <script type="module" src="../ui.js"></script>
 </body>
 </html>

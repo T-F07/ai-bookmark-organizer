@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "AI Bookmark Organizer"
+  },
+  "extensionDescription": {
+    "message": "Organize bookmarks with AI or web AI plans. Preview, back up, move in place and undo. No resident page scripts."
+  },
+  "actionTitle": {
+    "message": "AI Smart Save"
+  },
+  "contextMenuSave": {
+    "message": "AI Smart Save this page"
+  }
+}

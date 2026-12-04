@@ -95,8 +95,9 @@ export async function editLibrary(store: CoreStore, id: string, raw: unknown, lo
     const a = task.library; if (!a || !['draft', 'analysis', 'preview'].includes(task.phase)) throw new Error('当前阶段不能修改草案。');
     const plan = validateLibraryPlan(raw, id, a.version);
     a.version++; a.plan = { ...plan, version: a.version }; a.locked = lock; a.assignments = []; task.moves = [];
+    if (task.web) { task.web.version = a.version; task.web.completed = []; task.web.assignments = []; }
     for (const b of task.batches) { b.state = 'pending'; b.attempts = 0; b.retryAt = 0; b.error = null; }
-    task.phase = lock ? 'analysis' : 'draft'; task.status = lock ? 'active' : 'paused'; task.error = null;
+    task.phase = lock ? 'analysis' : 'draft'; task.status = lock && task.source !== 'web' ? 'active' : 'paused'; task.error = null;
   });
 }
 // Shared complete-result adapter for API orchestration or future structured JSON input.

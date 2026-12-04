@@ -2,7 +2,7 @@ import { scanTree, selectBookmarks, fingerprintInventory } from './bookmarks.js'
 import { CoreStore, validateSettings } from './storage.js';
 import { endpointFor, classify, libraryAnalysis } from './ai.js';
 import { snapshotHtml } from './backup.js';
-import { analysisStep, configuredPolicy, mutationStep, startTask } from './organize.js';
+import { analysisStep, configuredPolicy, mutationStep, startTask, webPackages, acceptWebResult } from './organize.js';
 import { assertLockedMove, createLockedPolicy, assertUrlPrivacy } from './policy.js';
 import { NativeBookmarks } from './native.js';
 import { startLibrary, libraryMutation, editLibrary, validateLibraryPlan, validateLibraryAssignments, beginLibraryUndo, confirmCreateRetry } from './build-library.js';
@@ -37,7 +37,7 @@ async function authorizeAI(s: Settings, suppliedKey = ''): Promise<string> {
 }
 async function setupMenu(): Promise<void> {
   await chrome.contextMenus.removeAll();
-  chrome.contextMenus.create({ id: 'ai-save-page', title: 'AI 智能收藏当前页面', contexts: ['page'], documentUrlPatterns: ['https://*/*', 'http://*/*'] });
+  chrome.contextMenus.create({ id: 'ai-save-page', title: chrome.i18n?.getMessage?.('contextMenuSave') || 'AI Smart Save', contexts: ['page'], documentUrlPatterns: ['https://*/*', 'http://*/*'] });
 }
 chrome.runtime.onInstalled.addListener(() => {
   void setupMenu().catch(() => undefined);
@@ -88,6 +88,7 @@ async function stepTask(id: string): Promise<OrganizeTask> {
   try {
     let task = await store.getTask(id);
     if (task.status !== 'active') return task;
+    if(task.source==='web' && ['taxonomy','analysis'].includes(task.phase)) return store.updateTask(id,t=>{t.status='paused';});
     if (task.library) {
       if (task.phase === 'taxonomy' || task.phase === 'analysis') {
         const key = await authorizeAI(task.settings), controller = new AbortController(); controllers.set(id, controller);
@@ -110,7 +111,7 @@ async function stepTask(id: string): Promise<OrganizeTask> {
     }
     if (task.phase === 'backup') {
       if (!await checkedDownload(task)) throw new Error('请先完成 HTML 备份下载。');
-      task = await store.updateTask(id, t => { t.backupComplete = true; t.phase = 'analysis'; });
+      task = await store.updateTask(id, t => { t.backupComplete = true; t.phase = t.source==='web' ? 'apply' : 'analysis'; });
     } else if (task.phase === 'analysis') {
       const key = await authorizeAI(task.settings);
       const controller = new AbortController(); controllers.set(id, controller);
@@ -142,11 +143,11 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
   if (type === 'SAVE_SETTINGS') return exclusive(async () => {
     const s = validateSettings(r.settings), previous = await store.getSettings();
     if ((await store.listTasks()).some(t => !['done', 'undone'].includes(t.phase)) && JSON.stringify(s) !== JSON.stringify(previous)) throw new Error('先结束或撤销当前任务，再修改配置。');
-    if (!await chrome.permissions.contains({ origins: [endpointFor(s.baseUrl).origin] })) throw new Error('API 域名授权未通过。');
     if (s.fallbackFolderId) configuredPolicy(await inventory(), s);
     const supplied = text(r.apiKey ?? '').trim();
     if (/[\r\n]/.test(supplied)) throw new Error('API Key 含非法换行。');
     const key = supplied || await credential(s);
+    if(key && !await chrome.permissions.contains({origins:[endpointFor(s.baseUrl).origin]}))throw new Error('API 域名授权未通过。');
     if (key) {
       await (s.rememberApiKey ? chrome.storage.local : chrome.storage.session).set({ 'api.credential': { origin: endpointFor(s.baseUrl).origin, value: key } });
       await (s.rememberApiKey ? chrome.storage.session : chrome.storage.local).remove('api.credential');
@@ -206,12 +207,16 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
   });
   if (type === 'TASK_START') return exclusive(async () => {
     native.cancel();
-    const s = await store.getSettings(); await authorizeAI(s);
+    const s = await store.getSettings(); const web=r.source==='web'; if(!web)await authorizeAI(s);
     if (r.consent !== true || !await chrome.permissions.contains({ permissions: ['downloads'] })) throw new Error('请确认范围并授权 HTML 备份。');
     if (!r.scope || typeof r.scope !== 'object' || Array.isArray(r.scope) || Object.keys(r.scope).some(k => !['kind', 'rootFolderId', 'since', 'until'].includes(k))) throw new Error('范围无效。');
-    if (r.mode === 'A') return { task: await startLibrary(store, chrome.bookmarks, s, r.scope as Scope, text(r.parentId), r.containerTitle), html: '' };
-    return startTask(store, chrome.bookmarks, s, r.scope as Scope);
+    if(r.source!==undefined && r.source!=='api' && r.source!=='web')throw new Error('分析方式无效。');
+    const result=r.mode==='A' ? {task:await startLibrary(store,chrome.bookmarks,s,r.scope as Scope,text(r.parentId),r.containerTitle),html:''} : await startTask(store,chrome.bookmarks,s,r.scope as Scope);
+    result.task.locale=typeof r.locale==='string' && ['en','zh-CN','zh-TW','ja','ko','es'].includes(r.locale)?r.locale:'en';
+    if(web){result.task.source='web';result.task.web={version:result.task.library?.version??1,completed:[],assignments:[]};result.task.status='paused';if(!result.task.library)result.task.phase='analysis';result.html='';} await store.saveTask(result.task);return result;
   });
+  if(type==='WEB_PACKAGES')return webPackages(store,chrome.bookmarks,await store.getTask(text(r.id)),typeof r.locale==='string'?r.locale:'en');
+  if(type==='WEB_ACCEPT')return exclusive(()=>acceptWebResult(store,chrome.bookmarks,text(r.id),r.result));
   if (type === 'LIBRARY_EDIT' || type === 'LIBRARY_LOCK') {
     controllers.get(text(r.id))?.abort();
     return exclusive(() => editLibrary(store, text(r.id), r.plan, type === 'LIBRARY_LOCK'));
@@ -254,6 +259,13 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
       validateLibraryAssignments({taskId:t.id,version:a.version,assignments:a.assignments},plan,Object.keys(a.aliases));
       if (await fingerprintInventory(tree) !== t.baseline) throw new Error('预览后书签已变化，请重新开始。');
       t.phase = 'backup'; t.status = 'active'; t.error = null; await store.saveTask(t); return t;
+    }
+    if(t.source==='web' && t.phase==='preview' && !t.library){
+      if(await fingerprintInventory(tree)!==t.baseline)throw new Error('预览后书签已变化，请重新开始。');
+      const ids=t.batches.flatMap(b=>b.ids);
+      if(t.moves.length!==ids.length||new Set(t.moves.map(m=>m.bookmarkId)).size!==ids.length||t.web?.completed.length!==t.batches.length)throw new Error('分类结果不完整。');
+      for(const m of t.moves)assertLockedMove(tree,t.policy,{type:'move',bookmarkId:m.bookmarkId,targetFolderId:m.targetFolderId});
+      t.phase='backup';t.status='active';t.error=null;await store.saveTask(t);return t;
     }
     if (t.phase !== 'preview' || !t.backupComplete || !await checkedDownload(t)) throw new Error('备份或分析尚未完成。');
     if (await fingerprintInventory(tree) !== t.baseline) throw new Error('预览后书签已变化，请结束并重新分析。');

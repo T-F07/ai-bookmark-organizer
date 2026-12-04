@@ -133,7 +133,7 @@ export async function libraryAnalysis(store: CoreStore, api: LibraryAPI, task: O
         const themes = raw.map(v => { const t = object(v); keys(t, ['topic']); return folderTitle(t.topic); });
         return store.updateTask(task.id, latest => { if (!signal.aborted && latest.phase === 'taxonomy') { latest.library!.themes.push(themes); latest.library!.themeCursor++; } });
       }
-      const raw = await request({ themes: a.themes, bookmarkCount: Object.keys(a.aliases).length }, taxonomyPrompt);
+      const raw = await request({ themes: a.themes, bookmarkCount: Object.keys(a.aliases).length }, taxonomyPrompt + ' Category title language: ' + (task.locale??'en') + '. Never translate JSON keys or IDs.');
       if (!Array.isArray(raw)) throw new Error('目录草案格式无效。');
       const ids = raw.map(f => object(f).id); let number = 1; while (ids.includes('f' + number)) number++;
       const fallbackId = 'f' + number;

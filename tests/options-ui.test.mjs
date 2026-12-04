@@ -5,6 +5,16 @@ import { DomFixture } from './dom-fixture.mjs';
 import { DEFAULT_SETTINGS } from '../dist/storage.js';
 
 let bootId = 0;
+test('manual language changes persist without reloading or clearing unsaved Key and folder choices',async()=>{
+  const ui=await boot();try{
+    ui.typeKey('synthetic-unsaved-key');ui.element('fallback').value='fallback';
+    ui.element('language-options').value='es';ui.element('language-options').dispatchEvent(new window.Event('change'));
+    await until(()=>ui.languageStorage['ui.language.v1']==='es');
+    const {getLanguage,tr}=await import('../dist/i18n.js');await until(()=>getLanguage()==='es');
+    assert.equal(tr('设置'),'Ajustes');assert.equal(ui.element('api-key').value,'synthetic-unsaved-key');assert.equal(ui.element('fallback').value,'fallback');
+    assert.ok(!ui.requests.some(r=>r.type==='SAVE_SETTINGS'));
+  }finally{ui.close();}
+});
 async function until(predicate) {
   for (let i = 0; i < 80; i++) { if (predicate()) return; await new Promise(resolve => setTimeout(resolve, 1)); }
   assert.fail('Expected options-page state did not appear');
@@ -14,8 +24,11 @@ async function boot({ keyPresent = false, grant = true, draftResponse, shortcut 
   const dom = new DomFixture(html, { url: 'chrome-extension://ui-test/ui/options.html' });
   const saved = new Map();
   const requests = [], permissions = [];
+  const languageStorage={};
   const state = { settings: { ...structuredClone(DEFAULT_SETTINGS), ...settings }, keyPresent, folders: folders ?? [{ id: 'fallback', path: '99 待核对' }], tasks: [], stats: {} };
   const chrome = {
+    i18n: { getUILanguage: () => 'zh-CN' },
+    storage: { local: { get: async key => ({[key]:languageStorage[key]}), set: async values => Object.assign(languageStorage,values) } },
     runtime: {
       openOptionsPage: async () => {}, getURL: path => 'chrome-extension://ui-test/' + path,
       sendMessage: async request => {
@@ -45,7 +58,7 @@ async function boot({ keyPresent = false, grant = true, draftResponse, shortcut 
     await until(() => element('status').textContent.includes('收藏习惯'));
   } catch (error) { dom.window.close(); for (const [name, descriptor] of saved) descriptor ? Object.defineProperty(globalThis, name, descriptor) : delete globalThis[name]; throw error; }
   const typeKey = value => { element('api-key').value = value; element('api-key').dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
-  return { element, requests, permissions, state, typeKey, close: () => {
+  return { element, requests, permissions, state, typeKey, languageStorage, close: () => {
     dom.window.close(); for (const [name, descriptor] of saved) descriptor ? Object.defineProperty(globalThis, name, descriptor) : delete globalThis[name];
   } };
 }

@@ -9,6 +9,7 @@
 <body data-view="options" class="options-page">
 <main class="settings-shell">
   <header class="page-header">
+    <select id="language-options" class="language-picker" data-language aria-label="界面语言"></select>
     <div class="brand"><span class="brand-mark" aria-hidden="true">B</span><div><span class="tag">AI 书签整理 · 设置</span><h1>按你的习惯，轻松收藏</h1></div></div>
     <button data-organizer type="button" class="secondary">整理书签 <span aria-hidden="true">↗</span></button>
   </header>
@@ -16,6 +17,7 @@
   <p id="status" class="feedback" role="status" aria-live="polite" hidden>正在读取你的设置…</p>
 
   <form id="settings-form">
+    <section class="settings-card web-intro"><h2>没有 API 密钥？</h2><p class="muted">可用网页版 ChatGPT、DeepSeek 或 Gemini：复制脱敏资料、粘贴 JSON、校验预览后执行。插件不收 API 费用，网页版账号额度和收费由服务商决定。</p><a href="organizer.html?source=web">打开网页版 AI 辅助工作台 →</a></section>
     <section class="settings-card">
       <div class="section-heading"><span class="step" aria-hidden="true">01</span><div><h2>连接 AI 服务</h2><p class="muted">选好服务，粘贴密钥，就能开始。</p></div></div>
       <label for="provider">你想使用哪家的 AI？</label><select id="provider"></select>
@@ -82,6 +84,7 @@
     </details>
 
   <section class="partner-section settings-card"><div class="section-heading"><div><h2>推荐模型服务与合作支持</h2><p class="muted">合作会明确标注，服务由你选择，密钥始终由你掌控。</p></div></div><div id="partners"></div></section>
+  <details class="settings-details"><summary>安全说明与免责声明</summary><div class="details-content"><p class="muted">本项目未经专业第三方安全审计或渗透测试，可能存在未知缺陷。</p><p class="muted">批量操作前请确认备份已下载并妥善保存；浏览器同步和其他扩展可能造成冲突。</p><p class="muted">第三方服务的费用、可用性、分类准确度和隐私政策由其提供商负责。软件依 MIT 许可证按现状提供，不附带担保。</p></div></details>
   <p class="page-footnote">AI 书签整理 · 按需运行，尊重你的分类与隐私。</p>
 </main>
 <script type="module" src="../ui.js"></script>

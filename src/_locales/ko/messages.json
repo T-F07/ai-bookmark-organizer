@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "AI 북마크 정리"
+  },
+  "extensionDescription": {
+    "message": "API 또는 웹 AI로 북마크를 정리합니다. 미리보기, 백업, 원본 이동 및 실행 취소를 지원하며 상주 페이지 스크립트가 없습니다."
+  },
+  "actionTitle": {
+    "message": "AI 빠른 저장"
+  },
+  "contextMenuSave": {
+    "message": "AI로 현재 페이지 저장"
+  }
+}

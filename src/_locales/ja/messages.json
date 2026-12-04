@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "AI ブックマーク整理"
+  },
+  "extensionDescription": {
+    "message": "API または Web AI でブックマークを整理。プレビュー、バックアップ、元の項目の移動・復元に対応。常駐ページスクリプトなし。"
+  },
+  "actionTitle": {
+    "message": "AI ブックマーク保存"
+  },
+  "contextMenuSave": {
+    "message": "AI でこのページを保存"
+  }
+}

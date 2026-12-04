@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "AI 书签整理"
+  },
+  "extensionDescription": {
+    "message": "用 API 或网页版 AI 方案整理书签，支持预览、备份、原地移动与撤销，无常驻网页脚本。"
+  },
+  "actionTitle": {
+    "message": "AI 智能收藏"
+  },
+  "contextMenuSave": {
+    "message": "AI 智能收藏当前页面"
+  }
+}

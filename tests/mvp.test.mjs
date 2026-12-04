@@ -146,6 +146,35 @@ test('endpoint normalization preserves Gemini/custom version paths and rejects i
   for (const bad of ['http://localhost/v1', 'https://u:p@example.com/', 'https://example.com/?key=x']) assert.throws(() => endpointFor(bad));
 });
 
+test('web mode B works without API Key, reuses backup/move/undo gates, and makes zero AI requests',async()=>{
+  const h=await harness();try{
+    await h.ok('CLEAR_KEY');await h.ok('SAVE_SETTINGS',{settings:{...h.settings,aiConsent:false,nativeCapture:false,batchSize:20},apiKey:''});
+    const before=structuredClone(h.state.tree);let {task}=await h.ok('TASK_START',{source:'web',mode:'B',scope:{kind:'scattered'},consent:true});
+    assert.equal(task.phase,'analysis');assert.equal(task.status,'paused');
+    const packages=await h.ok('WEB_PACKAGES',{id:task.id});const data=JSON.parse(packages[0].split('DATA:\n')[1]);
+    task=await h.ok('WEB_ACCEPT',{id:task.id,result:JSON.stringify({taskId:task.id,version:1,batch:1,assignments:data.bookmarks.map(b=>({bookmarkId:b.id,folderId:'f1',confidence:1})).reverse()})});
+    assert.equal(task.phase,'preview');assert.equal(h.state.moves.length,0);
+    task=await h.ok('TASK_APPLY',{id:task.id});assert.equal(task.phase,'backup');assert.equal((await h.send('TASK_STEP',{id:task.id})).ok,false);assert.equal(h.state.moves.length,0);
+    await h.ok('TASK_DOWNLOAD',{id:task.id,downloadId:9});await finish(h,task.id);
+    await h.ok('TASK_UNDO',{id:task.id});await finish(h,task.id);
+    assert.deepEqual(h.state.tree,before);assert.equal(h.state.requests.length,0);assert.equal(h.state.creates.length,0);
+  }finally{h.close();}
+});
+
+test('web mode A supports draft paste, lock, mapping paste and the same native create/undo engine without a Key',async()=>{
+  const h=await harness();h.state.allowFolders=true;try{
+    await h.ok('CLEAR_KEY');await h.ok('SAVE_SETTINGS',{settings:{...h.settings,aiConsent:false,allowLibrary:true,nativeCapture:false,batchSize:20},apiKey:''});
+    const before=structuredClone(h.state.tree);let {task}=await h.ok('TASK_START',{source:'web',mode:'A',parentId:'bar',containerTitle:'Web Smart',scope:{kind:'scattered'},consent:true});
+    const coarse=await h.ok('WEB_PACKAGES',{id:task.id});assert.ok(!JSON.parse(coarse[0].split('DATA:\n')[1]).bookmarks[0].url);
+    task=await h.ok('WEB_ACCEPT',{id:task.id,result:JSON.stringify({taskId:task.id,version:1,folders:[{id:'f1',parentId:null,title:'AI'},{id:'f2',parentId:null,title:'Review'}],fallbackId:'f2'})});
+    task=await h.ok('LIBRARY_LOCK',{id:task.id,plan:task.library.plan});assert.equal(task.status,'paused');
+    const mapping=await h.ok('WEB_PACKAGES',{id:task.id});const data=JSON.parse(mapping[0].split('DATA:\n')[1]);
+    task=await h.ok('WEB_ACCEPT',{id:task.id,result:JSON.stringify({taskId:task.id,version:task.library.version,batch:1,assignments:data.bookmarks.map(b=>({bookmarkId:b.id,folderId:'f1',confidence:1}))})});
+    task=await h.ok('TASK_APPLY',{id:task.id});await h.ok('TASK_DOWNLOAD',{id:task.id,downloadId:9});task=await libraryFinish(h,task.id);assert.equal(task.library.createdFolders.length,3);
+    await h.ok('TASK_UNDO',{id:task.id});await libraryFinish(h,task.id);assert.deepEqual(h.state.tree,before);assert.equal(h.state.requests.length,0);
+  }finally{h.close();}
+});
+
 test('mode A validators accept unordered identities and reject missing/duplicate/unknown/stale IDs and cyclic/deep trees',()=>{
   const input={taskId:'t',version:1,folders:[{id:'f2',parentId:'f1',title:'Child'},{id:'f1',parentId:null,title:'Root'},{id:'f3',parentId:null,title:'Review'}],fallbackId:'f3'};
   const plan=validateLibraryPlan(input,'t',1);

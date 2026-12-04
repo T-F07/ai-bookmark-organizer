@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AI 书签整理",
-  "version": "0.4.0",
-  "description": "按需 AI 快存与锁定目录批量整理，支持整理前 HTML 备份和原地撤销。普通网页无常驻脚本。",
+  "name": "__MSG_extensionName__",
+  "version": "0.5.0",
+  "description": "__MSG_extensionDescription__",
   "minimum_chrome_version": "134",
   "permissions": [
     "bookmarks",
@@ -22,7 +22,7 @@
     "type": "module"
   },
   "action": {
-    "default_title": "AI 智能收藏",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "ui/index.html"
   },
   "options_ui": {
@@ -39,5 +39,6 @@
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'"
-  }
+  },
+  "default_locale": "en"
 }

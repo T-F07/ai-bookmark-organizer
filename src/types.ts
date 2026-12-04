@@ -134,6 +134,9 @@ export interface OrganizeTask {
   cursor: number; applied: MoveRecord[]; intent: MoveIntent | null; undoCursor: number;
   downloadId: number | null; backupComplete: boolean;
   library?: LibraryState;
+  source?: 'api' | 'web';
+  locale?: string;
+  web?: { version: number; completed: number[]; assignments: LibraryAssignment[] };
 }
 
 export interface DraftFolder { id: string; parentId: string | null; title: string; }
