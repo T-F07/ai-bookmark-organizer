@@ -98,5 +98,5 @@ MIT License © 2026 T-F07. 保留仓库既有许可证。This is a development b
 
 本项目完全免费开源。如果它帮你省下了整理几百个书签的时间，欢迎请作者喝杯咖啡，支持项目持续维护：
 
-- 国内赞赏：[爱发电 (Afdian)](https://ifdian.net/a/T-F07)
-- 国际赞赏：暂未开通，保留此位置 / International support: not available yet.
+- [Afdian · Support this project](https://ifdian.net/a/T-F07)
+- 更多支持方式：筹备中 / More support options: planned.

@@ -51,8 +51,9 @@ Firefox manifest 由同一源 manifest 派生，源文件与 Chromium 产物不�
 
 ## 赞助与联系
 
+- 公开文案只按平台名称展示赞助渠道，不标注维护者所在地或国籍。
 - `.github/FUNDING.yml` 仅配置作者提供的赞助链接：`https://ifdian.net/a/T-F07`。未替换成模板中的用户名或另一个域名。
-- 国际赞助尚未开通：README 保留文字占位，FUNDING 注释保留将来配置位置，不放可点击的虚假 Ko-fi 账户。
+- 其他赞助方式尚未开通：README 保留文字占位，FUNDING 注释保留将来配置位置，不放可点击的虚假 Ko-fi 账户。
 - 联系邮箱统一为 `salihen1111@gmail.com`，README 使用 `mailto:` 链接。邮箱不注入扩展内部合作卡片。
 - README 中下部只有 3 个明确“待合作”席位，不暗示任何已有商业伙伴；没有大图或二维码。支持作者区位于全文最后。
 - 扩展内部 `partners.json` 仅保留 GitHub 仓库主页，`partnerConfig` 也只放行该精确地址，忽略商业列表、外部收款、联系和重定向 URL。设置页只渲染项目主页。
