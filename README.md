@@ -1,4 +1,4 @@
-# AI Bookmark Organizer v0.5.0 / AI 书签智能整理
+# AI Bookmark Organizer v0.5.1 / AI 书签智能整理
 
 > 贡献前请先同步默认分支，并在 [协作提示 #1](https://github.com/T-F07/ai-bookmark-organizer/issues/1) 协调重叠修改，避免提交冲突。Please sync and coordinate before opening a PR. This notice does not lock the repository.
 
@@ -31,18 +31,33 @@
 - 网页版 AI 路线同时支持模式 A / B：不填 API Key，分批复制脱敏指令或导出 TXT，粘贴 JSON 后严格校验并复用相同的预览、双重备份、执行与回滚引擎。网页版账号额度、收费和隐私政策由所选服务商决定。Web AI workflow without an API key: copy sanitized batches, paste structured JSON, validate, preview and safely apply through the shared engine.
 - 六种界面语言：English、简体中文、繁體中文、日本語、한국어、Español。首次跟随浏览器，不支持的语言回退英文；可即时切换并记住选择。书签名称、URL 和用户输入不被翻译。Six UI languages, browser detection, English fallback and a persistent manual selector. User data remains unchanged.
 - ai.ts 只负责模型请求；build-library.ts 与 organize.ts 的结构化结果校验及原生执行/回滚不依赖 API 路线。API requests are separated from the shared plan validation and native execution engine.
-- 合作信息仅读取本地 partners.json，与书签数据隔离，不自动切换服务。Local sponsorship display is isolated from bookmark data.
+- 扩展内部支持卡片只提供 GitHub 项目主页。赞助与商务合作放在仓库文档，与书签数据隔离。The extension support card links only to the GitHub project; sponsorship information stays in repository documentation.
 
 ## 构建与使用 / Build & Use
 
 ~~~sh
 npm install --legacy-peer-deps
-npm run build
+npm run build          # Chromium -> dist/
+npm run build:firefox  # Firefox -> dist-firefox/
+# npm run build:all    # 两套产物 / both targets
 ~~~
 
-打开 chrome://extensions，启用开发者模式，加载 **dist/**。在工作台选择 API 自动分析或网页版 AI 粘贴路线；只有 API 路线需要服务密钥。模式 A 需先在设置中选择“允许 AI 帮我建新文件夹”，再到工作台选择模式 A、范围与新容器位置。建库后可设置新的日常分类范围和待核对目录。完整步骤见 [v0.5.0 修改与验收说明](docs/V0_5_RELEASE.md)。
+同一份 `dist/` 可供 Chromium 桌面浏览器加载。Firefox 使用独立产物 `dist-firefox/`，两者共用同一套 TypeScript 业务逻辑。
 
-Load **dist/** as an unpacked extension. Choose API analysis or the web AI paste workflow. Only API analysis needs a key. Explicitly authorize mode A in settings before creating a library. Pasted plans follow the same backup and rollback gates.
+| 浏览器 / Browser | 本地加载 / Local installation |
+| --- | --- |
+| Chrome | 打开 `chrome://extensions` → 开发者模式 → 加载已解压的扩展程序 → 选择 `dist/` |
+| Microsoft Edge | 打开 `edge://extensions` → 开发人员模式 → 加载解压缩的扩展 → 选择 `dist/` |
+| Brave / Arc / Vivaldi | 打开扩展管理页（通常可输入 `chrome://extensions`）→ 开发者模式 → 加载 `dist/` |
+| Firefox 127+ | `npm run build:firefox` 后打开 `about:debugging#/runtime/this-firefox` → 临时载入附加组件 → 选择 `dist-firefox/manifest.json` |
+
+Chromium 构建最低内核版本为 123；缺少 `folderType` 时仍可扫描与按范围整理，但不按翻译后的名称猜测未知系统根的“散落”类型。Firefox 临时加载会在浏览器重启后移除；普通发行版的长期安装需要按 Mozilla 流程签名发布。
+
+The same **dist/** targets Chrome, Edge, Brave, Arc and Vivaldi (Chromium 123+). Firefox 127+ uses **dist-firefox/** and temporary loading via `about:debugging`; persistent public installation requires signing. Build/unit checks do not replace real-browser acceptance tests.
+
+在工作台选择 API 自动分析或网页版 AI 粘贴；只有 API 路线需要密钥。模式 A 需先在设置中授权“允许 AI 帮我建新文件夹”。详见 [v0.5.0 功能验收](docs/V0_5_RELEASE.md) 和 [多浏览器与支持规范记录](docs/BROWSERS_AND_SUPPORT.md)。
+
+Firefox 等缺少书签导入生命周期事件的浏览器会关闭“原生星星自动分类”，避免批量导入触发大量 AI 请求；插件图标、右键、快捷键快存和模式 A/B 继续使用共享逻辑。设置页会显示能力提示。
 
 升级时重新加载扩展并重开页面，无需卸载。快捷键建议 Alt+Shift+S（Mac Command+Shift+S）；旧绑定可能保留，请查看界面提示。遇到创建断点歧义，请核对实际目录，不要盲目重试。
 
@@ -53,9 +68,9 @@ npm run check
 npm run test:unit
 ~~~
 
-**v0.5.0 本地验证：81 项 Node 单元/集成测试、14 项 Vitest 测试通过，生产构建通过。** 按本次交付约束，本地不下载或运行 Playwright 浏览器；E2E 由现有 GitHub Actions 工作流处理，结果以 Actions 实际运行记录为准。本地单元测试通过不代表 E2E 或安全审计通过。
+**v0.5.1 本地验证：81 项 Node 单元/集成测试、22 项 Vitest 测试通过，Chromium 与 Firefox 构建通过。** 按本次交付约束，本地不下载或运行 Playwright 浏览器；E2E 由现有 GitHub Actions 工作流处理，结果以 Actions 实际运行记录为准。本地单元测试通过不代表 E2E 或安全审计通过。
 
-**Local status: 81 Node tests, 14 Vitest tests and the production build pass. Playwright is intentionally not downloaded or run locally; E2E remains in GitHub Actions.** Check actual CI results separately.
+**Local status: 81 Node tests, 22 Vitest tests and both browser builds pass. Playwright is intentionally not downloaded or run locally; E2E remains in GitHub Actions.** Check actual CI results separately.
 
 E2E 使用隔离临时 Chromium 配置、合成书签、假 Key 和网络路由拦截，不使用真实用户数据或付费 API。测试副本预先授予合成服务域名和下载权限以避免原生权限气泡，发布 manifest 仍保留按需权限。The E2E test-only manifest copy pregrants the mocked endpoint and downloads; production permissions are unchanged.
 
@@ -63,6 +78,25 @@ E2E 使用隔离临时 Chromium 配置、合成书签、假 Key 和网络路由�
 
 必需 bookmarks/storage/activeTab/scripting/contextMenus；downloads 和实际 HTTPS AI 域名按需申请。无 tabs/alarms/unlimitedStorage 权限。模型输出只当数据校验，不执行代码，不重新导入 HTML。
 
-12 个核心 TS 文件（新增轻量 i18n 模块），不引入运行时国际化框架。源代码在 src，HTML/CSS 在 src/ui，六语字典在 src/locales.json，Chrome 标准消息在 src/_locales；Node/Vitest/Playwright 测试在 tests，记录在 docs。当前说明见 [v0.5.0 报告](docs/V0_5_RELEASE.md)，历史架构见 [Phase 2 报告](docs/PHASE2_REPORT.md)。历史文档中的旧版本功能与测试状态不代表本版。
+12 个核心 TS 文件（新增轻量 i18n 模块），不引入运行时国际化框架。源代码在 src，HTML/CSS 在 src/ui，六语字典在 src/locales.json，Chrome 标准消息在 src/_locales；Node/Vitest/Playwright 测试在 tests，记录在 docs。当前构建与赞助规范见 [多浏览器报告](docs/BROWSERS_AND_SUPPORT.md)，网页版与六语功能见 [v0.5.0 报告](docs/V0_5_RELEASE.md)，历史架构见 [Phase 2 报告](docs/PHASE2_REPORT.md)。历史文档中的旧版本功能与测试状态不代表本版。
 
 MIT License © 2026 T-F07. 保留仓库既有许可证。This is a development build, not an audited or store-approved release.
+
+## 🤝 合作伙伴 / Sponsors
+
+以下为限量 3 席合作预留位，尚无已确认合作方。商业合作会明确披露，不影响分类结果或用户选择的 AI 服务。Three reserved slots; no confirmed sponsors. Partnerships will be clearly disclosed.
+
+| 名称 / Name | 一句话简介 / Summary | 直达链接 / Link |
+| --- | --- | --- |
+| 待合作 · 01 | 模型与 API 服务合作 / Model & API services | — |
+| 待合作 · 02 | AI 效率工具合作 / AI productivity tools | — |
+| 待合作 · 03 | 开源生态支持 / Open-source ecosystem | — |
+
+合作联系 / Contact: [salihen1111@gmail.com](mailto:salihen1111@gmail.com)。请注明服务名称、合作方式和公开披露信息；不接受读取、出售或关联用户书签的合作。
+
+## ☕ 支持作者 / Support
+
+本项目完全免费开源。如果它帮你省下了整理几百个书签的时间，欢迎请作者喝杯咖啡，支持项目持续维护：
+
+- 国内赞赏：[爱发电 (Afdian)](https://ifdian.net/a/T-F07)
+- 国际赞赏：暂未开通，保留此位置 / International support: not available yet.

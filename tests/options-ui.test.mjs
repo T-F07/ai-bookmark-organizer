@@ -225,16 +225,17 @@ test('human privacy and save-habit controls map to backend fields and exclude de
   } finally { ui.close(); }
 });
 
-test('cooperation cards render local text links with a commercial disclosure and never fetch partners', async () => {
-  const ui = await boot({ partners: { enabled: true, projectUrl: 'https://github.com/example/project', items: [
+test('support card exposes only the project homepage even if local config contains commercial links', async () => {
+  const ui = await boot({ partners: { enabled: true, projectUrl: 'https://github.com/T-F07/ai-bookmark-organizer', contactUrl:'https://ifdian.net/a/T-F07', items: [
     { name: '<img src=x onerror=alert(1)>', description: 'Example cooperation', url: 'https://partner.example/' }
   ] } });
   try {
     await until(() => ui.element('partners').descendants().some(node => node.tagName === 'A'));
     const nodes = ui.element('partners').descendants();
     const link = nodes.find(node => node.tagName === 'A');
-    assert.equal(link.textContent, '<img src=x onerror=alert(1)>'); assert.equal(link.rel, 'noopener noreferrer nofollow sponsored');
-    assert.ok(nodes.some(node => node.textContent === '合作推广')); assert.ok(!nodes.some(node => node.tagName === 'IMG'));
+    assert.equal(link.textContent, '项目主页'); assert.equal(link.rel, 'noopener noreferrer');
+    assert.equal(link.href,'https://github.com/T-F07/ai-bookmark-organizer');
+    assert.equal(nodes.filter(node => node.tagName === 'A').length,1); assert.ok(!nodes.some(node => node.tagName === 'IMG'));
   } finally { ui.close(); }
 });
 

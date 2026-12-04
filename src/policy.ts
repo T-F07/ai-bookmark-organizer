@@ -33,19 +33,15 @@ export function assertUrlPrivacy(inventory: Inventory, url: string, excludedIds:
 const TRACKERS = new Set(['fbclid', 'gclid', 'dclid', 'msclkid', 'ttclid', 'twclid', 'yclid', 'igshid', 'spm', 'scm', 'mc_cid', 'mc_eid', '_ga', '_gl']);
 
 export function partnerConfig(value: unknown): { items: { name: string; description: string; url: string }[]; projectUrl: string | null; contactUrl: string | null } {
-  const safeUrl = (raw: unknown): string | null => {
+  const projectUrl = (raw: unknown): string | null => {
     if (typeof raw !== 'string' || raw.length > 2000) return null;
-    try { const url = new URL(raw); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; } catch { return null; }
+    try { const url = new URL(raw); return url.protocol === 'https:' && url.hostname === 'github.com' && !url.port && !url.username && !url.password && !url.search && !url.hash && url.pathname.replace(/\/$/, '') === '/T-F07/ai-bookmark-organizer' ? 'https://github.com/T-F07/ai-bookmark-organizer' : null; } catch { return null; }
   };
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('合作信息格式无效。');
   const data = value as Record<string, unknown>;
-  const items: { name: string; description: string; url: string }[] = [];
-  if (data.enabled === true && Array.isArray(data.items)) for (const raw of data.items.slice(0, 8)) {
-    if (!raw || typeof raw !== 'object') continue;
-    const item = raw as Record<string, unknown>, url = safeUrl(item.url);
-    if (url && typeof item.name === 'string' && typeof item.description === 'string') items.push({ name: item.name.slice(0, 80), description: item.description.slice(0, 250), url });
-  }
-  return { items, projectUrl: safeUrl(data.projectUrl), contactUrl: safeUrl(data.contactUrl) };
+  // Store builds expose only the project homepage. Commercial links, payment
+  // URLs and contact redirects in a modified local config are ignored as well.
+  return { items: [], projectUrl: projectUrl(data.projectUrl), contactUrl: null };
 }
 
 export function sanitizeUrl(value: string, strict = false): string {

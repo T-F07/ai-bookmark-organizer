@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "__MSG_extensionDescription__",
-  "minimum_chrome_version": "134",
+  "minimum_chrome_version": "123",
   "permissions": [
     "bookmarks",
     "storage",

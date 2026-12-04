@@ -5,7 +5,7 @@ import { partnerConfig } from './policy.js';
 import type { LibraryPlan, NativeNotice, OrganizeTask, Position, QuickJob, Scope, Settings } from './types.js';
 
 type Folder = { id: string; path: string; parentId?: string | null };
-interface State { settings: Settings; keyPresent: boolean; folders: Folder[]; libraryParents?: Folder[]; tasks: OrganizeTask[]; stats: { total: number; scattered: number; recent: number; snapshots: number } }
+interface State { nativeCaptureSupported?: boolean; settings: Settings; keyPresent: boolean; folders: Folder[]; libraryParents?: Folder[]; tasks: OrganizeTask[]; stats: { total: number; scattered: number; recent: number; snapshots: number } }
 interface TaskView { task: OrganizeTask; positions: Position[] }
 const el = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const value = document.getElementById(id); if (!value) throw new Error(tr('缺少界面元素：') + id); return value as T;
@@ -75,21 +75,10 @@ async function renderPartners(): Promise<void> {
     if (!response.ok) throw new Error();
     const data = partnerConfig(await response.json());
     const fragment = document.createDocumentFragment();
-    const link = (label: string, url: string, commercial: boolean): HTMLAnchorElement => {
-      const anchor = document.createElement('a');
-      anchor.textContent = label; anchor.href = url; anchor.target = '_blank';
-      anchor.rel = commercial ? 'noopener noreferrer nofollow sponsored' : 'noopener noreferrer';
-      return anchor;
-    };
-    for (const item of data.items) {
-      const card = document.createElement('div'); card.className = 'partner-card';
-      const disclosure = document.createElement('span'); disclosure.className = 'partner-label'; disclosure.textContent = tr('合作推广');
-      const description = document.createElement('p'); description.textContent = item.description;
-      card.append(link(item.name, item.url, true), disclosure, description); fragment.append(card);
+    const note = document.createElement('p'); note.className = 'muted'; note.textContent = tr('合作与赞助信息请查看 GitHub 项目主页。'); fragment.append(note);
+    if (data.projectUrl) {
+      const anchor = document.createElement('a'); anchor.textContent = tr('项目主页'); anchor.href = data.projectUrl; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; fragment.append(anchor);
     }
-    if (!data.items.length) { const note = document.createElement('p'); note.className = 'muted'; note.textContent = tr('这里将展示明确标注的合作推荐。目前请使用上方服务的官方入口。'); fragment.append(note); }
-    if (data.projectUrl) { const p = document.createElement('p'); p.append(link(tr('项目主页'), data.projectUrl, false)); fragment.append(p); }
-    if (data.contactUrl) { const p = document.createElement('p'); p.append(link(tr('联系作者 / 合作支持'), data.contactUrl, false)); fragment.append(p); }
     target.replaceChildren(fragment);
   } catch { target.textContent = tr('合作推荐暂不可用，不影响收藏和整理。'); }
 }
@@ -112,7 +101,7 @@ async function optionsPage(): Promise<void> {
   input('model').value = s.model || PROVIDERS[s.provider].model; input('base-url').value = s.baseUrl;
   input('remember').checked = s.rememberApiKey; input('strict').checked = s.strictPrivacy;
   input('save-direct').checked = s.autoSave; input('save-confirm').checked = !s.autoSave; input('consent').checked = s.aiConsent;
-  input('native-capture').checked = s.nativeCapture;
+  input('native-capture').checked = s.nativeCapture && state.nativeCaptureSupported !== false; input('native-capture').disabled = state.nativeCaptureSupported === false; el('native-support-note').hidden = state.nativeCaptureSupported !== false;
   input('rule-new').checked = s.allowLibrary; input('rule-existing').checked = !s.allowLibrary;
   const folderRule = (): void => { select('fallback').required = !input('rule-new').checked; };
   input('rule-new').addEventListener('change', folderRule); input('rule-existing').addEventListener('change', folderRule); folderRule();
@@ -215,10 +204,10 @@ async function optionsPage(): Promise<void> {
 }
 
 async function popupPage(): Promise<void> {
-  const prepared = await api<{ job: QuickJob; settings: Settings; keyPresent: boolean; existing: { id: string; parentId: string } | null; folders: Folder[]; nativeNotice: NativeNotice | null }>('QUICK_PREPARE', { jobId: new URL(location.href).searchParams.get('job') ?? '' });
+  const prepared = await api<{ job: QuickJob; settings: Settings; nativeCaptureSupported?: boolean; keyPresent: boolean; existing: { id: string; parentId: string } | null; folders: Folder[]; nativeNotice: NativeNotice | null }>('QUICK_PREPARE', { jobId: new URL(location.href).searchParams.get('job') ?? '' });
   const { job, settings, folders } = prepared;
   onLanguageChanged(()=>{el('native-result').textContent=prepared.nativeNotice && Date.now()-prepared.nativeNotice.at<600_000 ? localizeNotice(prepared.nativeNotice.message) : '';});
-  el('native-info').textContent = settings.nativeCapture ? tr('星星自动分类已开启 · 可在设置中更改') : tr('星星自动分类已关闭 · 当前仅手动快存');
+  el('native-info').textContent = prepared.nativeCaptureSupported === false ? tr('本浏览器暂不支持安全的星星自动分类，请使用插件快存。') : settings.nativeCapture ? tr('星星自动分类已开启 · 可在设置中更改') : tr('星星自动分类已关闭 · 当前仅手动快存');
   el('native-result').textContent = prepared.nativeNotice && Date.now() - prepared.nativeNotice.at < 600_000 ? localizeNotice(prepared.nativeNotice.message) : '';
   el('native-result').title = el('native-result').textContent ?? '';
   el('page-title').textContent = job.page.title; el('page-title').title = job.page.title;

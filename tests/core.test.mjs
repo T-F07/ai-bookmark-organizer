@@ -271,7 +271,7 @@ test('settings default to normal URL privacy and session key preference; unknown
 test('manifest has no content scripts or mandatory all-site access, and only optional downloads', async () => {
   const manifest = JSON.parse(await readFile(new URL('../dist/manifest.json', import.meta.url), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
-  assert.equal(manifest.minimum_chrome_version, '134');
+  assert.equal(manifest.minimum_chrome_version, '123');
   for (const key of ['content_scripts', 'host_permissions', 'web_accessible_resources']) assert.ok(!(key in manifest));
   for (const permission of ['tabs', 'alarms', 'offscreen', 'unlimitedStorage', 'downloads', 'history', 'cookies']) assert.ok(!manifest.permissions.includes(permission));
   assert.deepEqual(manifest.optional_permissions, ['downloads']);

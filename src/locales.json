@@ -374,7 +374,10 @@
     "生成网页版 AI 资料包": "Generate web AI data",
     "选择范围": "Choose scope",
     "校验预览": "Validate preview",
-    "备份后执行": "Back up and apply"
+    "备份后执行": "Back up and apply",
+    "项目与支持": "Project & support",
+    "合作与赞助信息请查看 GitHub 项目主页。": "Visit the GitHub project for partnership and sponsorship information.",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "Safe native-star sorting is unavailable in this browser. Use extension quick save."
   },
   "zh-CN": {
     "AI 智能收藏": "AI 智能收藏",
@@ -751,7 +754,10 @@
     "生成网页版 AI 资料包": "生成网页版 AI 资料包",
     "选择范围": "选择范围",
     "校验预览": "校验预览",
-    "备份后执行": "备份后执行"
+    "备份后执行": "备份后执行",
+    "项目与支持": "项目与支持",
+    "合作与赞助信息请查看 GitHub 项目主页。": "合作与赞助信息请查看 GitHub 项目主页。",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "本浏览器暂不支持安全的星星自动分类，请使用插件快存。"
   },
   "zh-TW": {
     "AI 智能收藏": "AI 智慧收藏",
@@ -1128,7 +1134,10 @@
     "生成网页版 AI 资料包": "生成網頁版 AI 資料包",
     "选择范围": "選擇範圍",
     "校验预览": "驗證預覽",
-    "备份后执行": "備份後執行"
+    "备份后执行": "備份後執行",
+    "项目与支持": "專案與支持",
+    "合作与赞助信息请查看 GitHub 项目主页。": "合作與贊助資訊請查看 GitHub 專案首頁。",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "此瀏覽器暫不支援安全的星號自動分類，請使用擴充功能快速收藏。"
   },
   "ja": {
     "AI 智能收藏": "AI ブックマーク",
@@ -1505,7 +1514,10 @@
     "生成网页版 AI 资料包": "Web AI 資料を生成",
     "选择范围": "範囲を選択",
     "校验预览": "検証とプレビュー",
-    "备份后执行": "バックアップ後に実行"
+    "备份后执行": "バックアップ後に実行",
+    "项目与支持": "プロジェクトとサポート",
+    "合作与赞助信息请查看 GitHub 项目主页。": "提携・支援については GitHub のプロジェクトページをご覧ください。",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "このブラウザーでは標準の星ボタンによる安全な自動分類を利用できません。拡張機能から保存してください。"
   },
   "ko": {
     "AI 智能收藏": "AI 북마크",
@@ -1882,7 +1894,10 @@
     "生成网页版 AI 资料包": "웹 AI 자료 생성",
     "选择范围": "범위 선택",
     "校验预览": "검증 및 미리보기",
-    "备份后执行": "백업 후 실행"
+    "备份后执行": "백업 후 실행",
+    "项目与支持": "프로젝트 및 지원",
+    "合作与赞助信息请查看 GitHub 项目主页。": "제휴 및 후원 정보는 GitHub 프로젝트 페이지를 확인하세요.",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "이 브라우저에서는 별표 자동 분류를 안전하게 사용할 수 없습니다. 확장 프로그램으로 저장하세요."
   },
   "es": {
     "AI 智能收藏": "Marcadores IA",
@@ -2259,6 +2274,9 @@
     "生成网页版 AI 资料包": "Generar datos para IA web",
     "选择范围": "Elegir alcance",
     "校验预览": "Validar vista previa",
-    "备份后执行": "Respaldar y aplicar"
+    "备份后执行": "Respaldar y aplicar",
+    "项目与支持": "Proyecto y apoyo",
+    "合作与赞助信息请查看 GitHub 项目主页。": "Consulta la página del proyecto en GitHub para colaboraciones y apoyo.",
+    "本浏览器暂不支持安全的星星自动分类，请使用插件快存。": "La clasificación segura con la estrella no está disponible en este navegador. Guarda desde la extensión."
   }
 }

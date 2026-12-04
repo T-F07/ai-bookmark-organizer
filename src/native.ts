@@ -44,7 +44,14 @@ export class NativeBookmarks {
     return operation;
   }
 
+  supportsCapture(): boolean {
+    return typeof chrome.bookmarks.onImportBegan?.addListener === 'function' && typeof chrome.bookmarks.onImportEnded?.addListener === 'function';
+  }
+
   install(): void {
+    // Without import lifecycle events a bulk import cannot be distinguished
+    // from ordinary saves. Disable automatic capture rather than flood the AI.
+    if (!this.supportsCapture()) return;
     // Register synchronously. No tab/navigation listeners, DOM injection or timers at startup.
     chrome.bookmarks.onImportBegan.addListener(() => {
       this.importing = true; this.cancel();

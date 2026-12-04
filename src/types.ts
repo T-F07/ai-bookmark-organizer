@@ -1,4 +1,4 @@
-export type FolderType = 'bookmarks-bar' | 'other' | 'mobile' | 'managed';
+export type FolderType = 'bookmarks-bar' | 'other' | 'mobile' | 'managed' | 'trash' | 'speed-dial';
 
 export interface BookmarkNode {
   id: string;
@@ -9,7 +9,13 @@ export interface BookmarkNode {
   dateAdded?: number;
   folderType?: FolderType;
   syncing?: boolean;
-  unmodifiable?: 'managed';
+  unmodifiable?: string;
+  type?: 'bookmark' | 'folder' | 'separator';
+  isTrash?: boolean;
+  isSpeedDial?: boolean;
+  speeddial?: boolean;
+  metaInfo?: Record<string, unknown>;
+  meta_info?: Record<string, unknown>;
   children?: BookmarkNode[];
 }
 
@@ -87,7 +93,7 @@ export interface StorageArea {
   get(keys: string | string[] | null): Promise<Record<string, unknown>>;
   set(items: Record<string, unknown>): Promise<void>;
   remove(keys: string | string[]): Promise<void>;
-  getBytesInUse(keys: string | string[] | null): Promise<number>;
+  getBytesInUse?(keys: string | string[] | null): Promise<number>;
 }
 
 export interface Settings {

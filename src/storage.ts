@@ -100,6 +100,14 @@ export class CoreStore {
   private queue: Promise<void> = Promise.resolve();
   constructor(private readonly area: StorageArea, private readonly quotaBytes = QUOTA_BYTES, private readonly reserveBytes = RESERVED_BYTES) {}
 
+  private async bytes(keys: string | string[] | null): Promise<number> {
+    if (typeof this.area.getBytesInUse === 'function') return this.area.getBytesInUse(keys);
+    // Firefox 127 has no local.getBytesInUse. Keep the same application budget
+    // using serialized data sizes; never fall back to unlimited storage.
+    const data = await this.area.get(keys);
+    return Object.entries(data).reduce((total, [key, value]) => total + new TextEncoder().encode(key + JSON.stringify(value)).byteLength, 0);
+  }
+
   private serialize<T>(work: () => Promise<T>): Promise<T> {
     const result = this.queue.then(work);
     this.queue = result.then(() => undefined, () => undefined);
@@ -139,7 +147,7 @@ export class CoreStore {
       // A task's original baseline is immutable, including when a run resumes.
       if (current.some(item => item.taskId === snapshot.taskId)) throw new Error('A rollback baseline already exists for this task.');
       const envelope = { schemaVersion: 1, items: [snapshot, ...current].slice(0, MAX_SNAPSHOTS) };
-      const [totalBytes, oldBytes] = await Promise.all([this.area.getBytesInUse(null), this.area.getBytesInUse(SNAPSHOTS_KEY)]);
+      const [totalBytes, oldBytes] = await Promise.all([this.bytes(null), this.bytes(SNAPSHOTS_KEY)]);
       const newBytes = new TextEncoder().encode(SNAPSHOTS_KEY + JSON.stringify(envelope)).byteLength;
       if (totalBytes - oldBytes + newBytes + this.reserveBytes > this.quotaBytes) {
         throw new Error('Snapshot exceeds the storage budget. Previous rollback snapshots were preserved; do not move bookmarks.');
@@ -188,7 +196,7 @@ export class CoreStore {
       if (!retained.has(copy.id)) throw new Error('任务的回滚快照不存在，禁止继续。');
       const current = await this.listTasks();
       const items = [copy, ...current.filter(t => t.id !== copy.id && retained.has(t.id))].slice(0, 2);
-      const [total, old] = await Promise.all([this.area.getBytesInUse(null), this.area.getBytesInUse(TASKS_KEY)]);
+      const [total, old] = await Promise.all([this.bytes(null), this.bytes(TASKS_KEY)]);
       const size = new TextEncoder().encode(TASKS_KEY + JSON.stringify(items)).byteLength;
       if (total - old + size + this.reserveBytes > this.quotaBytes) throw new Error('任务状态存储空间不足，已停止后续书签操作。');
       await this.area.set({ [TASKS_KEY]: items });

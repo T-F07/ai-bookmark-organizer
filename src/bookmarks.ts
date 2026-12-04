@@ -1,5 +1,14 @@
 import type { BookmarkNode, IndexedNode, Inventory, Scope } from './types.js';
 
+function protectedNode(node: BookmarkNode, depth: number): boolean {
+  const flags = [node.metaInfo, node.meta_info];
+  const marked = flags.some(meta => meta && ['Trash', 'trash', 'Speeddial', 'speeddial', 'speedDial'].some(key => meta[key] === true || meta[key] === 1 || meta[key] === '1'));
+  // Name matching is limited to system roots. A user's normal folder called
+  // "Trash" or "Speed Dial" must not be mistaken for a browser-owned node.
+  const specialRoot = depth === 1 && /^(trash|recycle bin|speed[\s_-]*dial|回收站|垃圾桶|废纸篓|廢紙簍|快速拨号|快速撥號)$/i.test(node.title.trim());
+  return node.unmodifiable !== undefined || node.folderType === 'managed' || node.folderType === 'trash' || node.folderType === 'speed-dial' || node.type === 'separator' || node.isTrash === true || node.isSpeedDial === true || node.speeddial === true || marked || specialRoot;
+}
+
 export function scanTree(tree: readonly BookmarkNode[]): Inventory {
   const root = tree[0];
   if (tree.length !== 1 || !root || root.url !== undefined || root.parentId !== undefined) {
@@ -20,15 +29,15 @@ export function scanTree(tree: readonly BookmarkNode[]): Inventory {
     if (node.url !== undefined && node.children?.length) throw new Error('A bookmark cannot contain children.');
     seen.add(node.id);
     const systemRoot = depth === 1;
-    const managed = item.managed || node.unmodifiable === 'managed' || node.folderType === 'managed';
+    const managed = item.managed || protectedNode(node, depth);
     const rootId = systemRoot ? node.id : item.rootId;
     const path = depth === 0 ? '' : item.path ? `${item.path} / ${node.title}` : node.title;
-    if (systemRoot && !node.folderType) warnings.push(`系统根目录 ${node.id} 缺少 folderType；不将其自动判定为散落范围。`);
+    if (systemRoot && !node.folderType && !['toolbar_____', 'unfiled_____'].includes(node.id)) warnings.push(`系统根目录 ${node.id} 缺少 folderType；不将其自动判定为散落范围。`);
     nodes.push({
       id: node.id, parentId, index, title: node.title, url: node.url ?? null,
       dateAdded: Number.isFinite(node.dateAdded) ? node.dateAdded! : null,
       rootId, path, writable: depth > 0 && !managed, systemRoot,
-      folderType: node.folderType ?? null, syncing: node.syncing ?? null
+      folderType: node.folderType ?? (systemRoot && node.id === 'toolbar_____' ? 'bookmarks-bar' : systemRoot && node.id === 'unfiled_____' ? 'other' : null), syncing: node.syncing ?? null
     });
     if (node.url === undefined) {
       const children = node.children ?? [];

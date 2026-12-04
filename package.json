@@ -1,6 +1,6 @@
 {
   "name": "ai-bookmark-organizer",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "Event-driven MV3 bookmark organizer with safe library building and reversible native moves",
   "type": "module",
@@ -13,8 +13,10 @@
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "check": "npm run typecheck && npm test",
-    "test:unit": "npm run build && vitest run",
-    "test:e2e": "npm run build && playwright test"
+    "test:unit": "npm run build:all && vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "build:firefox": "node scripts/build.mjs --firefox",
+    "build:all": "node scripts/build.mjs --all"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

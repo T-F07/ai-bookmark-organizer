@@ -41,7 +41,7 @@ async function setupMenu(): Promise<void> {
 }
 chrome.runtime.onInstalled.addListener(() => {
   void setupMenu().catch(() => undefined);
-  void chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => undefined);
+  if (typeof chrome.storage.local.setAccessLevel === 'function') void chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => undefined);
 });
 async function getJob(id: string): Promise<QuickJob> {
   const jobs = (await chrome.storage.session.get('quick.jobs'))['quick.jobs'] as QuickJob[] | undefined;
@@ -136,7 +136,7 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
     const folders = tree.folders.filter(f => f.writable && !f.systemRoot).map(({ id, path, parentId }) => ({ id, path, parentId }));
     if (type === 'CORE_SCAN') return { ...stats, folders, warnings: tree.warnings };
     const settings = await store.getSettings();
-    return { stats, folders, libraryParents: tree.folders.filter(f => f.writable).map(({id,path,parentId}) => ({id,path,parentId})), settings, keyPresent: Boolean(await credential(settings)), tasks: await store.listTasks(), nativeNotice: await native.notice() };
+    return { stats, folders, libraryParents: tree.folders.filter(f => f.writable).map(({id,path,parentId}) => ({id,path,parentId})), settings, nativeCaptureSupported: native.supportsCapture(), keyPresent: Boolean(await credential(settings)), tasks: await store.listTasks(), nativeNotice: await native.notice() };
   }
   if (type === 'ENSURE_MENU') { await setupMenu(); return true; }
   if (type === 'CLEAR_KEY') { native.cancel(); await chrome.storage.local.remove('api.credential'); await chrome.storage.session.remove('api.credential'); return true; }
@@ -186,7 +186,7 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
     const settings = await store.getSettings(), tree = await inventory(), existing = await chrome.bookmarks.search({ url: job.page.url });
     let candidates: readonly string[] = [];
     try { candidates = configuredPolicy(tree, settings).candidateFolderIds; } catch { /* Show setup requirement. */ }
-    return { job, settings, keyPresent: Boolean(await credential(settings)), existing: existing[0] ?? null, nativeNotice: await native.notice(), folders: tree.folders.filter(f => candidates.includes(f.id)).map(({ id, path }) => ({ id, path })) };
+    return { job, settings, nativeCaptureSupported: native.supportsCapture(), keyPresent: Boolean(await credential(settings)), existing: existing[0] ?? null, nativeNotice: await native.notice(), folders: tree.folders.filter(f => candidates.includes(f.id)).map(({ id, path }) => ({ id, path })) };
   }
   if (type === 'QUICK_SAVE') return exclusive(async () => {
     if ((await store.listTasks()).some(t => !['done', 'undone'].includes(t.phase))) throw new Error('请先结束批量任务，再快存新书签。');

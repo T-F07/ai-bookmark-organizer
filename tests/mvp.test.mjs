@@ -411,9 +411,9 @@ test('local partner configuration limits content and rejects executable, insecur
   const config = partnerConfig({ enabled: true, items: [
     { name: '<img src=x>', description: 'Text only', url: 'https://partner.example/' },
     ...['javascript:alert(1)', 'http://example.com/', 'https://u:p@example.com/'].map(url => ({ name: 'Bad', description: 'Bad', url }))
-  ], projectUrl: 'https://github.com/example/project', contactUrl: 'javascript:alert(1)' });
-  assert.equal(config.items.length, 1); assert.equal(config.items[0].name, '<img src=x>');
-  assert.equal(config.contactUrl, null); assert.ok(config.projectUrl.startsWith('https:'));
+  ], projectUrl: 'https://github.com/T-F07/ai-bookmark-organizer', contactUrl: 'javascript:alert(1)' });
+  assert.equal(config.items.length, 0);
+  assert.equal(config.contactUrl, null); assert.equal(config.projectUrl, 'https://github.com/T-F07/ai-bookmark-organizer');
   assert.equal(partnerConfig({ enabled: false, items: config.items }).items.length, 0);
 });
 
