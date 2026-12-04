@@ -1,4 +1,4 @@
-# AI Bookmark Organizer v0.5.1 / AI 书签智能整理
+# AI Bookmark Organizer v0.5.1 / AI 书签智能整理 / AI 浏览器收藏夹整理
 
 > 贡献前请先同步默认分支，并在 [协作提示 #1](https://github.com/T-F07/ai-bookmark-organizer/issues/1) 协调重叠修改，避免提交冲突。Please sync and coordinate before opening a PR. This notice does not lock the repository.
 
