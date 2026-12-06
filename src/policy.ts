@@ -100,6 +100,33 @@ export function assertLockedMove(inventory: Inventory, policy: LockedPolicy, ope
   }
 }
 
+export type ClassificationFallbackReason = 'MODEL_AMBIGUOUS' | 'SCORE_BELOW_CLASSIFY' | 'MODEL_CHOSE_REVIEW';
+
+export interface ClassificationDecisionInput {
+  recommendedFolderId: string;
+  fallbackFolderId: string;
+  confidence: number;
+  minConfidence: number;
+  ambiguous?: boolean;
+}
+
+// This pure decision follows alias/shape validation; it never grants directory
+// access or performs writes. Model scores remain uncalibrated recommendations.
+export function decideClassification(input: ClassificationDecisionInput): {
+  recommendedFolderId: string; targetFolderId: string; confidence: number;
+  fallback: boolean; fallbackReason: ClassificationFallbackReason | null;
+} {
+  if (typeof input.recommendedFolderId !== 'string' || !input.recommendedFolderId || typeof input.fallbackFolderId !== 'string' || !input.fallbackFolderId) throw new Error('Decision requires mapped folder identities.');
+  if (typeof input.confidence !== 'number' || !Number.isFinite(input.confidence) || input.confidence < 0 || input.confidence > 1 || typeof input.minConfidence !== 'number' || !Number.isFinite(input.minConfidence) || input.minConfidence < 0 || input.minConfidence > 1) throw new Error('Decision scores and thresholds must be finite numbers between 0 and 1.');
+  if (input.ambiguous !== undefined && typeof input.ambiguous !== 'boolean') throw new Error('Invalid ambiguity flag.');
+  const fallbackReason: ClassificationFallbackReason | null = input.ambiguous === true ? 'MODEL_AMBIGUOUS' : input.confidence < input.minConfidence ? 'SCORE_BELOW_CLASSIFY' : input.recommendedFolderId === input.fallbackFolderId ? 'MODEL_CHOSE_REVIEW' : null;
+  return {
+    recommendedFolderId: input.recommendedFolderId,
+    targetFolderId: fallbackReason ? input.fallbackFolderId : input.recommendedFolderId,
+    confidence: input.confidence, fallback: fallbackReason !== null, fallbackReason
+  };
+}
+
 export function validateRecommendations(raw: unknown, inventory: Inventory, policy: LockedPolicy, aliases: AliasMap): { moves: PlannedMove[]; missingIds: string[] } {
   if (!Array.isArray(raw) || raw.length > aliases.bookmarks.size) throw new Error('Expected one recommendation per input bookmark.');
   const seen = new Set<string>();
@@ -117,8 +144,7 @@ export function validateRecommendations(raw: unknown, inventory: Inventory, poli
       throw new Error('Confidence must be a finite number between 0 and 1.');
     }
     if (record.ambiguous !== undefined && typeof record.ambiguous !== 'boolean') throw new Error('Invalid ambiguity flag.');
-    const fallback = record.ambiguous === true || record.confidence < policy.minConfidence;
-    const targetFolderId = fallback ? policy.fallbackFolderId : folderId;
+    const { fallback, targetFolderId } = decideClassification({ recommendedFolderId: folderId, fallbackFolderId: policy.fallbackFolderId, confidence: record.confidence, minConfidence: policy.minConfidence, ...(record.ambiguous === undefined ? {} : { ambiguous: record.ambiguous as boolean }) });
     assertLockedMove(inventory, policy, { type: 'move', bookmarkId: id, targetFolderId });
     const source = byId.get(id)!;
     if (source.parentId === null) throw new Error('Bookmark has no parent.');
