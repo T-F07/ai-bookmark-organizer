@@ -22,6 +22,13 @@
 - **去重演练**：实际运行 `git log --since="00:00:00" --oneline`，核对 `32bbd95` 的 `Roadmap-Day: 01`、`Dev-Date: 2026-12-05`、实质源码/测试与路线图 Day 1 勾选一致；结果为 `SKIP_TODAY_ALREADY_COMPLETED`。Day 2 保持未勾选，扩展版本仍为 v0.5.1。演练证据保存到忽略的 `artifacts/day01-skip-verification.json`。
 - **本次范围**：只补环境验收记录，不重做 Day 1、不开发 Day 2。源码和测试与已验证的 Day 1 提交一致，未重新运行构建/测试，沿用上方已明确标注时间的实际门禁记录；本文档提交不带每日开发 trailers，不计为第二个开发日。
 
+### Day 1 备注：完成本人终端授权后的复核（2026-12-05）
+
+- 用户在本人 Windows PowerShell 完成 GitHub 浏览器授权，实际推送 `32bbd95..3807e7e`，随后关闭交互再运行 dry-run 得到 `Everything up-to-date`。本轮命令核验本地 HEAD 和远端 main 均为 `3807e7e7e22bd1863be6a05bf9435bbab7707e28`，工作区干净，先前文档提交已上传。
+- 本轮 Agent 受限环境的非交互 dry-run 返回码也是 0，但凭据 helper 仍输出 wincredman 持久化与 store 锁权限告警。本人终端的推送成功与 Agent 内的凭据存储告警分别记录；不据此保证未来每次无人值守都能成功。
+- 再次读取原 09:00 任务、提交完整提示词更新并重新读取，管理接口仍均报 `Codex app tool request failed`。直接回读配置，提示词仍为“每天提交一点代码，到github”，更新时间未变，持久化验收仍未通过；GitHub 授权完成并未解决任务管理接口问题。完整待保存提示词已在本机 `artifacts/day01-scheduler-prompt.txt`，可在原任务编辑界面粘贴保存后重新打开核对，不创建重复任务。
+- 路线图仍为 Day 1 已完成、Day 2 未开始。此次只有环境记录更新，没有源码、测试或每日开发 trailers 变化，不重跑 Day 1，不启动 Day 2。
+
 ## 既有基线（不计为本计划完成天数）
 
 - 初始化前 v0.5.1：81 项 Node、22 项 Vitest、两套构建有通过记录；历史 CI 有 Chromium E2E 通过记录。
