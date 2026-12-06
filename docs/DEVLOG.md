@@ -14,6 +14,14 @@
 - **遗留范围**：A 模式/任务存储诊断、Popup 自动保存区分、可见 UI 原因等仍按 Day 2 起执行；原因优先级固定为模型模糊、低分、模型直接选兜底。模型评分不是准确率，本轮没有证明准确率提升。
 - **下一步**：恢复本地执行连接及任务管理能力后核对状态、更新现有定时提示词并验证幂等；不要提前做 Day 2 来补调度问题。
 
+### Day 1 备注：恢复连接后的环境验收（2026-12-05，America/Los_Angeles）
+
+- **远端与工作区**：`git fetch origin` 成功，确认 `origin/main` 为 `32bbd95a7f17fb12e35e72f8d6bd39d0368a16ad`。逐一比较六份本地文件：`src/policy.ts` 和 `tests/vitest/classification.test.mjs` 与远端一致；AGENTS、AUTOMATION_SETUP、DEVLOG、ROADMAP 是较早草稿，远端定稿已覆盖其有效规则并补齐完成记录。先将六份原文件及 SHA-256 比较记录备份到本机忽略的 `artifacts/day01-alignment-20261205-215233/`，再前移本地分支并只恢复这六份文件，未执行 hard reset 或 clean。对齐后 `git status` 为 `working tree clean`。
+- **终端推送**：HTTPS origin 正确；凭据 helper 同时包含系统级 manager 与用户级 store。本次设置 `GIT_TERMINAL_PROMPT=0` 并运行 `git -c credential.interactive=false push --dry-run origin main`，仍报 `Unable to persist credentials with the 'wincredman' credential store`，不能认为终端推送已就绪。已提供在本人 Windows 终端运行的修复命令：`git credential-manager github login --username T-F07 --device`。不读取凭据文件，不记录 Token，不关闭 TLS 验证。
+- **09:00 任务保存**：读取 AGENTS 与 AUTOMATION_SETUP，准备包含去重、单 Day 开发、Node/Vitest、双浏览器构建、日志及终端提交/推送的完整提示词。现有本地任务的管理接口 view/update/view 均返回 `Codex app tool request failed`；备用网页入口要求登录，未继续登录。回读本机任务配置确认仍为原简短提示词，更新时间未变，因此本次保存验收为**阻塞**。保持原每日 09:00 和启用状态，不新建重复任务，不直接改私有配置。
+- **去重演练**：实际运行 `git log --since="00:00:00" --oneline`，核对 `32bbd95` 的 `Roadmap-Day: 01`、`Dev-Date: 2026-12-05`、实质源码/测试与路线图 Day 1 勾选一致；结果为 `SKIP_TODAY_ALREADY_COMPLETED`。Day 2 保持未勾选，扩展版本仍为 v0.5.1。演练证据保存到忽略的 `artifacts/day01-skip-verification.json`。
+- **本次范围**：只补环境验收记录，不重做 Day 1、不开发 Day 2。源码和测试与已验证的 Day 1 提交一致，未重新运行构建/测试，沿用上方已明确标注时间的实际门禁记录；本文档提交不带每日开发 trailers，不计为第二个开发日。
+
 ## 既有基线（不计为本计划完成天数）
 
 - 初始化前 v0.5.1：81 项 Node、22 项 Vitest、两套构建有通过记录；历史 CI 有 Chromium E2E 通过记录。
