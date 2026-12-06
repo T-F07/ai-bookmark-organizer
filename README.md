@@ -74,6 +74,12 @@ npm run test:unit
 
 E2E 使用隔离临时 Chromium 配置、合成书签、假 Key 和网络路由拦截，不使用真实用户数据或付费 API。测试副本预先授予合成服务域名和下载权限以避免原生权限气泡，发布 manifest 仍保留按需权限。The E2E test-only manifest copy pregrants the mocked endpoint and downloads; production permissions are unchanged.
 
+## 分类质量与后续迭代 / Classification Quality
+
+分类分数是模型自评，不能直接理解成正确率。当前存在保守兜底与输入信息不足的质量问题，机制说明、推荐目录、分类 Prompt 和分阶段优化提案见 [分类质量复盘](docs/CLASSIFICATION_QUALITY_REVIEW.md)。该文档是后续设计，尚未修改业务代码或宣称准确率提升。
+
+Classification scores are model-generated ratings, not calibrated accuracy. See the [quality review and improvement RFC](docs/CLASSIFICATION_QUALITY_REVIEW.md) for decision rules, a directory template, prompt examples and evaluation plans. Proposed changes are not implemented yet.
+
 ## 权限、开发记录与许可证 / Permissions, records & license
 
 必需 bookmarks/storage/activeTab/scripting/contextMenus；downloads 和实际 HTTPS AI 域名按需申请。无 tabs/alarms/unlimitedStorage 权限。模型输出只当数据校验，不执行代码，不重新导入 HTML。
