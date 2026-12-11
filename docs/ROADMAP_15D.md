@@ -38,7 +38,7 @@
   - 【单测要求】0.85 等值、低分、高分模糊、直接兜底、0/1、NaN/Infinity/非法类型、不变性、非法目录仍拦截。
   - 【预期 Commit 信息】feat(fallback): centralize classification decisions [Day 01]。
 
-- [ ] Day 2: 在任务结果中保留建议与原因
+- [x] Day 2: 在任务结果中保留建议与原因
   - 【目标模块】types.ts、build-library.ts、organize.ts 和 Vitest（45–60 分钟）。
   - 【核心改动】增加兼容旧任务的可选诊断字段；A 的 API/共享粘贴接收器使用 Day 1 决策，保留原始建议。
   - 【单测要求】老任务无字段仍可读；A/B 决策一致；旧版本结果不被接受。

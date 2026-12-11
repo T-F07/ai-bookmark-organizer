@@ -1,5 +1,5 @@
 import { isClassifiable } from './bookmarks.js';
-import type { AliasMap, IndexedNode, Inventory, LockedPolicy, PlannedMove } from './types.js';
+import type { AliasMap, ClassificationFallbackReason, IndexedNode, Inventory, LockedPolicy, PlannedMove } from './types.js';
 
 export function exclusionMatcher(inventory: Inventory, excludedIds: readonly string[]): (id: string) => boolean {
   const byId = new Map(inventory.nodes.map(node => [node.id, node]));
@@ -100,7 +100,7 @@ export function assertLockedMove(inventory: Inventory, policy: LockedPolicy, ope
   }
 }
 
-export type ClassificationFallbackReason = 'MODEL_AMBIGUOUS' | 'SCORE_BELOW_CLASSIFY' | 'MODEL_CHOSE_REVIEW';
+export type { ClassificationFallbackReason } from './types.js';
 
 export interface ClassificationDecisionInput {
   recommendedFolderId: string;
@@ -144,12 +144,12 @@ export function validateRecommendations(raw: unknown, inventory: Inventory, poli
       throw new Error('Confidence must be a finite number between 0 and 1.');
     }
     if (record.ambiguous !== undefined && typeof record.ambiguous !== 'boolean') throw new Error('Invalid ambiguity flag.');
-    const { fallback, targetFolderId } = decideClassification({ recommendedFolderId: folderId, fallbackFolderId: policy.fallbackFolderId, confidence: record.confidence, minConfidence: policy.minConfidence, ...(record.ambiguous === undefined ? {} : { ambiguous: record.ambiguous as boolean }) });
+    const { fallback, targetFolderId, recommendedFolderId, fallbackReason } = decideClassification({ recommendedFolderId: folderId, fallbackFolderId: policy.fallbackFolderId, confidence: record.confidence, minConfidence: policy.minConfidence, ...(record.ambiguous === undefined ? {} : { ambiguous: record.ambiguous as boolean }) });
     assertLockedMove(inventory, policy, { type: 'move', bookmarkId: id, targetFolderId });
     const source = byId.get(id)!;
     if (source.parentId === null) throw new Error('Bookmark has no parent.');
     seen.add(id);
-    moves.push({ bookmarkId: id, sourceParentId: source.parentId, sourceIndex: source.index, targetFolderId, confidence: record.confidence, fallback });
+    moves.push({ bookmarkId: id, sourceParentId: source.parentId, sourceIndex: source.index, targetFolderId, confidence: record.confidence, fallback, recommendedFolderId, fallbackReason });
   }
   return { moves, missingIds: Array.from(aliases.bookmarks.values()).filter(id => !seen.has(id)) };
 }

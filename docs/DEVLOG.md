@@ -2,6 +2,16 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-10 — Day 2：保留原始建议与兜底原因
+
+- **实质改动**：PlannedMove 增加可选 recommendedFolderId、fallbackReason，schemaVersion 保持 1，旧任务无字段仍可读取。B 校验器保留决策诊断；A 的 API 分析和共享粘贴接收器通过 build-library.ts 的 libraryMoves 复用 Day 1 decideClassification，保留原始建议、最终位置及兜底原因。A 使用草案 f*，B 使用已验证的原生目录 ID，与各自 targetFolderId 的身份空间一致。organize.ts 现有接收流程直接传递 moves，无需重复改写。
+- **行为与保护**：修复 A 直接选 Review 时 fallback 标记不一致；阈值和实际目标不变，模型模糊、低分、直接选 Review 的原因优先级不变。未改目录锁定、任务版本拒绝、预览、备份下载门禁和回滚引擎；扩展仍 v0.5.1，流程规范 v0.1。
+- **新增单测**：tests/vitest/diagnostics.test.mjs 共 28 项，覆盖 A/B × API/网页的阈值等值、低分、模糊、原因优先级、直接选兜底及重启后诊断持久化；原始 assignment 保留、旧任务无字段兼容、草案编辑后旧版本结果拒绝且零部分写入。所有 API 响应使用内存模拟，不读取真实 Key 或书签，不调用付费模型。
+- **实际门禁**：本机 America/Los_Angeles 当日约 16:21–16:22，npm run check 返回 0（TypeScript、Chromium 构建、全量 81 项 Node 测试通过）；npm run test:unit 返回 0（Chromium/Firefox 双构建、6 个文件共 80 项 Vitest 全通过）；git diff --check 通过。未下载或运行本地 Playwright。
+- **调度与补跑**：本日 01:02 PST 提前触发时未开发，09:00 未确认再次触发；本次在用户提醒后补做 Day 2。通过现有本地任务管理接口将后续调度改为 17:00 UTC（当前 PST 的 09:00），并写入完整仓库流程与洛杉矶日期/时间检查，未创建重复任务或直接修改私有配置。配置保存不等于下一次真实运行验收；跨夏令时前仍需核对当地 09:00，本 15 天计划全部完成后停止推进。
+- **提交与同步**：本轮使用终端提交并尝试非交互真实 push，最终 SHA 与远端一致性由执行后单独核对，不把 dry-run 当成功。
+- **遗留问题**：诊断尚未在 UI 展示（按 Day 12）；未评估真实分类准确率。后续从 Day 3 开始，同日不重复推进。
+
 ## 2026-12-05 — Day 1：决策函数与首次规范归档
 
 - **实质改动**：src/policy.ts 新增纯函数 decideClassification，保留推荐/最终目标、评分与三种确定性原因；模式 B 校验器接入。修复模型直接选择兜底却标为非兜底的标志；实际目标选择与现有 0.85/0.95 门槛不变。

@@ -1,8 +1,8 @@
 import { fingerprintInventory, scanTree, selectBookmarks } from './bookmarks.js';
 import { moveIntent } from './backup.js';
-import { exclusionMatcher } from './policy.js';
+import { decideClassification, exclusionMatcher } from './policy.js';
 import { CoreStore, createSnapshot } from './storage.js';
-import type { BookmarkNode, CreatedFolder, DraftFolder, Inventory, LibraryAssignment, LibraryPlan, OrganizeTask, Scope, Settings, Snapshot } from './types.js';
+import type { BookmarkNode, CreatedFolder, DraftFolder, Inventory, LibraryAssignment, LibraryPlan, OrganizeTask, PlannedMove, Scope, Settings, Snapshot } from './types.js';
 
 export interface LibraryAPI {
   getTree(): Promise<BookmarkNode[]>;
@@ -63,6 +63,16 @@ export function validateLibraryAssignments(raw: unknown, plan: LibraryPlan, expe
   if (missing.length) throw new Error('分类遗漏：' + missing.join(', '));
   return result;
 }
+// Inputs have passed the locked-plan assignment validator. Both API and paste
+// routes retain the recommendation separately from the deterministic destination.
+export function libraryMoves(values: LibraryAssignment[], tree: Inventory, aliases: Readonly<Record<string, string>>, fallbackFolderId: string, minConfidence: number): PlannedMove[] {
+  return values.map(value => {
+    const bookmark = tree.bookmarks.find(node => node.id === aliases[value.bookmarkId]);
+    if (!bookmark || bookmark.parentId === null) throw new Error('书签已丢失。');
+    const decision = decideClassification({ recommendedFolderId: value.folderId, fallbackFolderId, confidence: value.confidence, minConfidence, ...(value.ambiguous === undefined ? {} : { ambiguous: value.ambiguous }) });
+    return { bookmarkId: bookmark.id, sourceParentId: bookmark.parentId, sourceIndex: bookmark.index, ...decision };
+  });
+}
 async function snapshotFor(store: CoreStore, task: OrganizeTask): Promise<Snapshot> {
   const value = (await store.listSnapshots()).find(s => s.taskId === task.id);
   if (!value) throw new Error('本地完整快照不可用，禁止写入。'); return value;
@@ -110,7 +120,7 @@ export async function acceptLibraryAssignments(store: CoreStore, api: Pick<Libra
   return store.updateTask(id,latest=>{
     if(latest.library?.version!==a.version || latest.phase!=='analysis')throw new Error('任务版本已改变。');
     latest.library.assignments=values;
-    latest.moves=values.map(v=>{const b=tree.bookmarks.find(n=>n.id===a.aliases[v.bookmarkId]);if(!b)throw new Error('书签已丢失。');const fallback=v.ambiguous===true||v.confidence<task.settings.minConfidence;return {bookmarkId:b.id,sourceParentId:b.parentId!,sourceIndex:b.index,targetFolderId:fallback?a.plan!.fallbackId:v.folderId,confidence:v.confidence,fallback};});
+    latest.moves = libraryMoves(values, tree, a.aliases, a.plan!.fallbackId, latest.settings.minConfidence);
     latest.phase='preview';latest.status='paused';latest.error=null;
     for(const batch of latest.batches)batch.state='done';
   });

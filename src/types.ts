@@ -62,6 +62,8 @@ export interface AliasMap {
   folders: ReadonlyMap<string, string>;
 }
 
+export type ClassificationFallbackReason = 'MODEL_AMBIGUOUS' | 'SCORE_BELOW_CLASSIFY' | 'MODEL_CHOSE_REVIEW';
+
 export interface PlannedMove {
   bookmarkId: string;
   sourceParentId: string;
@@ -69,6 +71,10 @@ export interface PlannedMove {
   targetFolderId: string;
   confidence: number;
   fallback: boolean;
+  // Optional for tasks saved before recommendation diagnostics were introduced.
+  // Folder identities use the same namespace as targetFolderId (native B / draft A).
+  recommendedFolderId?: string;
+  fallbackReason?: ClassificationFallbackReason | null;
 }
 
 export interface Position {

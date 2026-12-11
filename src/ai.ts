@@ -1,4 +1,4 @@
-import { unchanged, validateLibraryPlan, validateLibraryAssignments, object, keys, folderTitle } from './build-library.js';
+import { libraryMoves, unchanged, validateLibraryPlan, validateLibraryAssignments, object, keys, folderTitle } from './build-library.js';
 import type { LibraryAPI } from './build-library.js';
 import type { CoreStore } from './storage.js';
 import type { OrganizeTask } from './types.js';
@@ -171,7 +171,7 @@ export async function libraryAnalysis(store: CoreStore, api: LibraryAPI, task: O
     }
     if (latest.batches.every(b => b.state === 'done')) {
       const values = validateLibraryAssignments({ taskId: task.id, version: a.version, assignments: latest.library!.assignments }, plan, Object.keys(a.aliases));
-      latest.moves = values.map(v => { const b = tree.bookmarks.find(n => n.id === a.aliases[v.bookmarkId])!; const fallback = v.ambiguous === true || v.confidence < latest.settings.minConfidence; return { bookmarkId: b.id, sourceParentId: b.parentId!, sourceIndex: b.index, targetFolderId: fallback ? plan.fallbackId : v.folderId, confidence: v.confidence, fallback }; });
+      latest.moves = libraryMoves(values, tree, a.aliases, plan.fallbackId, latest.settings.minConfidence);
       latest.phase = 'preview'; latest.status = 'paused'; latest.error = null;
     }
   });
