@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-11 — Day 3：分离 Popup 自动保存门槛
+
+- **实质改动**：policy.ts 提取纯函数 decideAutoSave，Popup 和后台 QUICK_SAVE 共用自动保存目标判定；QuickJob.recommendation 增加可选 autoSaveBlockReason，区分 CLASSIFICATION_FALLBACK 与 SCORE_BELOW_AUTOSAVE，并在后台推荐及成功自动保存时记录。分类建议与自动保存诊断独立，不将自动保存评分拦截写成分类兜底原因。
+- **行为与保护**：默认自动保存门槛仍 0.95；0.93 可通过 0.85 分类门槛，但直接保存仍按原行为转入待核对目录，0.95 等值可保存到建议目录。手动确认不应用自动门槛；后台按当前设置重新计算，不信任前端目标或旧诊断，保留候选目录白名单、隐私与页面身份校验。未改批量任务锁定、b*/f*、预览、备份和回滚；扩展保持 v0.5.1，流程规范 v0.1。
+- **新增单测**：tests/vitest/autosave.test.mjs 新增 26 项纯函数测试（独立门槛、等值、原因优先级、无效输入、输入不变性）；tests/mvp.test.mjs 与 tests/popup-ui.test.mjs 共新增 6 项后台/DOM 回归，覆盖 0.93/0.95、手动确认、错误目标零创建、当前设置重算和诊断持久化。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:01–09:02，npm run check 返回 0：TypeScript、Chromium 构建、全量 87 项 Node 测试通过；npm run test:unit 返回 0：Chromium/Firefox 双构建、7 个文件共 106 项 Vitest 全通过；git diff --check 通过。测试仅用合成树、模拟网络和测试凭据，未读取真实书签/Key、未调用付费模型、未下载或运行本地 Playwright。
+- **调度与同步**：本次 08:58 PST 提前唤醒，先完成只读状态检查并等到 09:00 后开发，未因提前唤醒跳过当天任务。启动工作区干净，fetch 后本地与 origin/main 一致，今日无既有开发提交。本轮终端提交并执行非交互真实 push，随后独立核对 HEAD、origin/main 和远端 main，不将 dry-run 视为成功。
+- **遗留问题**：新诊断暂不增加 UI 文案展示；真实分类准确率未评估。下一日从 Day 4 开始，不在同日重复推进。
+
 ## 2026-12-10 — Day 2：保留原始建议与兜底原因
 
 - **实质改动**：PlannedMove 增加可选 recommendedFolderId、fallbackReason，schemaVersion 保持 1，旧任务无字段仍可读取。B 校验器保留决策诊断；A 的 API 分析和共享粘贴接收器通过 build-library.ts 的 libraryMoves 复用 Day 1 decideClassification，保留原始建议、最终位置及兜底原因。A 使用草案 f*，B 使用已验证的原生目录 ID，与各自 targetFolderId 的身份空间一致。organize.ts 现有接收流程直接传递 moves，无需重复改写。

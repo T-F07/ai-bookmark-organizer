@@ -3,7 +3,7 @@ import { CoreStore, validateSettings } from './storage.js';
 import { endpointFor, classify, libraryAnalysis } from './ai.js';
 import { snapshotHtml } from './backup.js';
 import { analysisStep, configuredPolicy, mutationStep, startTask, webPackages, acceptWebResult } from './organize.js';
-import { assertLockedMove, createLockedPolicy, assertUrlPrivacy } from './policy.js';
+import { decideAutoSave, assertLockedMove, createLockedPolicy, assertUrlPrivacy } from './policy.js';
 import { NativeBookmarks } from './native.js';
 import { startLibrary, libraryMutation, editLibrary, validateLibraryPlan, validateLibraryAssignments, beginLibraryUndo, confirmCreateRetry } from './build-library.js';
 import type { IndexedNode, OrganizeTask, QuickJob, Scope, Settings } from './types.js';
@@ -170,7 +170,9 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
     const moves = await classify(s, key, { ...tree, nodes: [...tree.nodes, fake], bookmarks: [...tree.bookmarks, fake] }, policy, [fake], job?.page);
     if (!job) return true;
     const m = moves[0]!;
-    job.recommendation = { folderId: m.targetFolderId, confidence: m.confidence, fallback: m.fallback };
+    const recommendation = { folderId: m.targetFolderId, confidence: m.confidence, fallback: m.fallback };
+    const { autoSaveBlockReason } = decideAutoSave({ ...recommendation, fallbackFolderId: s.fallbackFolderId, autoSaveThreshold: s.autoSaveThreshold });
+    job.recommendation = { ...recommendation, autoSaveBlockReason };
     await exclusive(() => putJob(job)); return job.recommendation;
   }
   if (type === 'QUICK_PREPARE') {
@@ -196,8 +198,9 @@ async function route(r: Record<string, unknown>): Promise<unknown> {
     if (r.automatic === true) {
       const recommendation = job.recommendation;
       if (!s.autoSave || !recommendation) throw new Error('请先启用直接保存并完成 AI 推荐。');
-      const expected = recommendation.fallback || recommendation.confidence < s.autoSaveThreshold ? s.fallbackFolderId : recommendation.folderId;
+      const { targetFolderId: expected, autoSaveBlockReason } = decideAutoSave({ ...recommendation, fallbackFolderId: s.fallbackFolderId, autoSaveThreshold: s.autoSaveThreshold });
       if (folderId !== expected) throw new Error('自动保存位置与推荐或待核对位置不一致。');
+      recommendation.autoSaveBlockReason = autoSaveBlockReason;
     }
     assertUrlPrivacy(tree, job.page.url, s.excludedFolderIds);
     const existing = (await chrome.bookmarks.search({ url: job.page.url }))[0];

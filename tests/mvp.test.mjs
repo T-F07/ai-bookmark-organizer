@@ -672,3 +672,45 @@ test('move intent prediction covers account→local syncing change and HTML esca
   const snapshot = await createSnapshot(scanTree(tree)); await store.saveSnapshot(snapshot);
   assert.ok(!snapshotHtml(snapshot).includes('<b>keep</b>'));
 });
+
+for (const confidence of [0.93,0.95]) test(`Worker recalculates automatic-save gate at ${confidence} and persists its reason`, async () => {
+  const h = await harness();
+  try {
+    await h.ok('SAVE_SETTINGS',{settings:{...h.settings,autoSave:true},apiKey:''});
+    h.state.fetchImpl = (_url,_init,body) => {
+      const input = JSON.parse(body.messages[1].content);
+      return response([{bookmarkId:'b1',folderId:input.folders.find(f => f.path.includes('08')).id,confidence}]);
+    };
+    const {job} = await h.ok('QUICK_PREPARE',{jobId:''});
+    const recommendation = await h.ok('QUICK_RECOMMEND',{jobId:job.id});
+    assert.equal(recommendation.folderId,'games');
+    assert.equal(recommendation.fallback,false);
+    assert.equal(recommendation.autoSaveBlockReason,confidence < 0.95 ? 'SCORE_BELOW_AUTOSAVE' : null);
+    const target = confidence < 0.95 ? 'fallback' : 'games';
+    assert.equal((await h.send('QUICK_SAVE',{jobId:job.id,folderId:'bar',automatic:true})).ok,false);
+    assert.equal((await h.send('QUICK_SAVE',{jobId:job.id,folderId:target === 'games' ? 'fallback' : 'games',automatic:true})).ok,false);
+    assert.equal(h.state.creates.length,0);
+    await h.ok('QUICK_SAVE',{jobId:job.id,folderId:target,automatic:true});
+    assert.equal(h.state.creates[0].parentId,target);
+    const restored = await h.ok('QUICK_PREPARE',{jobId:job.id});
+    assert.equal(restored.job.recommendation.autoSaveBlockReason,recommendation.autoSaveBlockReason);
+  } finally { h.close(); }
+});
+test('Worker manual save accepts a 0.93 classified target and automatic save rechecks changed settings', async () => {
+  const h = await harness();
+  try {
+    h.state.fetchImpl = (_url,_init,body) => {
+      const input = JSON.parse(body.messages[1].content);
+      return response([{bookmarkId:'b1',folderId:input.folders.find(f => f.path.includes('08')).id,confidence:0.93}]);
+    };
+    const {job} = await h.ok('QUICK_PREPARE',{jobId:''});
+    await h.ok('QUICK_RECOMMEND',{jobId:job.id});
+    assert.equal((await h.send('QUICK_SAVE',{jobId:job.id,folderId:'games',automatic:true})).ok,false);
+    await h.ok('SAVE_SETTINGS',{settings:{...h.settings,autoSave:true,autoSaveThreshold:0.93},apiKey:''});
+    assert.equal((await h.send('QUICK_SAVE',{jobId:job.id,folderId:'fallback',automatic:true})).ok,false);
+    // Return to manual mode: score does not veto a user's explicit selection.
+    await h.ok('SAVE_SETTINGS',{settings:{...h.settings,autoSave:false},apiKey:''});
+    await h.ok('QUICK_SAVE',{jobId:job.id,folderId:'games',automatic:false});
+    assert.equal(h.state.creates[0].parentId,'games');
+  } finally { h.close(); }
+});

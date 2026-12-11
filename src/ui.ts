@@ -1,7 +1,7 @@
 import { initializeLanguage, tr, localizeError, localizeNotice, onLanguageChanged, getLanguage } from './i18n.js';
 import { endpointFor, PROVIDERS } from './ai.js';
 import { waitForDownload } from './backup.js';
-import { partnerConfig } from './policy.js';
+import { decideAutoSave, partnerConfig } from './policy.js';
 import type { LibraryPlan, NativeNotice, OrganizeTask, Position, QuickJob, Scope, Settings } from './types.js';
 
 type Folder = { id: string; path: string; parentId?: string | null };
@@ -231,7 +231,9 @@ async function popupPage(): Promise<void> {
       el('recommendation').textContent = tr('匹配评分 ') + result.confidence.toFixed(2) + (result.fallback ? tr(' · 模糊或跨界，已归入兜底目录') : tr(' · 可手动调整目录'));
       status(tr('推荐完成，请回车确认。'));
       if (settings.autoSave) {
-        if (result.fallback || result.confidence < settings.autoSaveThreshold) { select('folder').value = settings.fallbackFolderId; el('ai-badge').textContent = tr('待核对'); }
+        const decision = decideAutoSave({ ...result, fallbackFolderId: settings.fallbackFolderId, autoSaveThreshold: settings.autoSaveThreshold });
+        select('folder').value = decision.targetFolderId;
+        if (decision.autoSaveBlockReason) el('ai-badge').textContent = tr('待核对');
         await save(true);
       }
     } finally { busy = false; button('recommend').disabled = saved; button('save').disabled = saved || !folders.length; }

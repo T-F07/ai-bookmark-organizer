@@ -76,3 +76,28 @@ test('Popup direct habit automatically stores uncertain matches in the fallback'
     await until(() => ui.el('save').textContent === '已收藏');
   } finally { ui.close(); }
 });
+
+for (const confidence of [0.93,0.95]) test(`Popup direct save routes score ${confidence} through the automatic-save gate`, async () => {
+  const ui = await boot({autoSave:true,existing:false,confidence});
+  try {
+    await until(() => ui.requests.some(r => r.type === 'QUICK_SAVE'));
+    const request = ui.requests.find(r => r.type === 'QUICK_SAVE');
+    assert.equal(request.folderId, confidence < 0.95 ? 'fallback' : 'target');
+    assert.equal(request.automatic,true);
+    await until(() => ui.el('save').textContent === '已收藏');
+  } finally { ui.close(); }
+});
+test('Popup manual confirmation keeps a 0.93 classified target and bypasses the automatic threshold', async () => {
+  const ui = await boot({autoSave:false,existing:false,confidence:0.93});
+  try {
+    await until(() => ui.el('recommendation').textContent.includes('0.93'));
+    assert.equal(ui.el('folder').value,'target');
+    assert.ok(!ui.requests.some(r => r.type === 'QUICK_SAVE'));
+    ui.el('quick-form').dispatchEvent(new window.Event('submit',{cancelable:true}));
+    await until(() => ui.requests.some(r => r.type === 'QUICK_SAVE'));
+    const request = ui.requests.find(r => r.type === 'QUICK_SAVE');
+    assert.equal(request.folderId,'target');
+    assert.equal(request.automatic,false);
+    await until(() => ui.el('save').textContent === '已收藏');
+  } finally { ui.close(); }
+});

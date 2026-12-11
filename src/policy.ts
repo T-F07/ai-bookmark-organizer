@@ -127,6 +127,18 @@ export function decideClassification(input: ClassificationDecisionInput): {
   };
 }
 
+// This gate only decides whether direct save may use the classified folder.
+// A blocked recommendation still follows the existing direct-save habit: Review.
+export function decideAutoSave(input: {
+  folderId: string; confidence: number; fallback: boolean;
+  fallbackFolderId: string; autoSaveThreshold: number;
+}): { targetFolderId: string; autoSaveBlockReason: 'CLASSIFICATION_FALLBACK' | 'SCORE_BELOW_AUTOSAVE' | null } {
+  if (typeof input.folderId !== 'string' || !input.folderId || typeof input.fallbackFolderId !== 'string' || !input.fallbackFolderId || typeof input.fallback !== 'boolean') throw new Error('Invalid automatic-save recommendation.');
+  if (typeof input.confidence !== 'number' || !Number.isFinite(input.confidence) || input.confidence < 0 || input.confidence > 1 || typeof input.autoSaveThreshold !== 'number' || !Number.isFinite(input.autoSaveThreshold) || input.autoSaveThreshold < 0 || input.autoSaveThreshold > 1) throw new Error('Invalid automatic-save score or threshold.');
+  const autoSaveBlockReason = input.fallback ? 'CLASSIFICATION_FALLBACK' : input.confidence < input.autoSaveThreshold ? 'SCORE_BELOW_AUTOSAVE' : null;
+  return { targetFolderId: autoSaveBlockReason ? input.fallbackFolderId : input.folderId, autoSaveBlockReason };
+}
+
 export function validateRecommendations(raw: unknown, inventory: Inventory, policy: LockedPolicy, aliases: AliasMap): { moves: PlannedMove[]; missingIds: string[] } {
   if (!Array.isArray(raw) || raw.length > aliases.bookmarks.size) throw new Error('Expected one recommendation per input bookmark.');
   const seen = new Set<string>();

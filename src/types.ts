@@ -127,7 +127,7 @@ export interface NativeNotice { kind: 'ok' | 'error' | 'skipped'; message: strin
 export interface PageInfo { title: string; url: string; description: string; }
 export interface QuickJob {
   id: string; tabId: number; createdAt: number; page: PageInfo;
-  recommendation?: { folderId: string; confidence: number; fallback: boolean };
+  recommendation?: { folderId: string; confidence: number; fallback: boolean; autoSaveBlockReason?: 'CLASSIFICATION_FALLBACK' | 'SCORE_BELOW_AUTOSAVE' | null };
   savedId?: string;
 }
 export interface Batch {

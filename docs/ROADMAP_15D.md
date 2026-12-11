@@ -44,7 +44,7 @@
   - 【单测要求】老任务无字段仍可读；A/B 决策一致；旧版本结果不被接受。
   - 【预期 Commit 信息】feat(organizer): retain recommendation diagnostics [Day 02]。
 
-- [ ] Day 3: 分离 Popup 自动保存门槛
+- [x] Day 3: 分离 Popup 自动保存门槛
   - 【目标模块】policy.ts、background.ts、ui.ts 小范围与对应测试（45–60 分钟）。
   - 【核心改动】提取自动保存判定，保留现有行为和 0.95 默认值，记录独立的自动保存拦截原因。
   - 【单测要求】0.93 分类可采纳但自动保存拦截；0.95 等值；手动确认不套用自动门槛；后台仍校验目标。
