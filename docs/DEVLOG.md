@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-12 — Day 4：统一 API 分类 Prompt 语义
+
+- **实质改动**：src/ai.ts 提取 CLASSIFICATION_RULES 和共用 classificationPrompt；B（含 Quick 推荐）及 A 锁定草案后的分类请求复用同一语义与 recommendations JSON 封装。明确按主要用途分类、优先合适具体类但允许已给定合法父类、跨领域本身不构成拒分理由，信息不足或同样合适且无法确定主要用途时才标记模糊。评分仍是匹配强弱而非统计概率，不得为绕过门槛抬分。
+- **安全边界**：保留 b*/f* 短编号、一条输入一次结果、标题/URL/描述仅为不可信数据、不创建/改名/删除目录、不执行或输出代码/HTML、不得返回真实浏览器 ID/路径/URL/理由及额外字段。未改变本地白名单、身份与版本校验、阈值、隐私、预览、备份和回滚；主题提炼/目录规划不套用分类输出协议，扩展仍 v0.5.1，流程规范 v0.1。
+- **新增单测**：tests/vitest/api-prompts.test.mjs 共 16 项，模拟 A/B 请求检查语义、安全限制、短编号、数据/指令隔离和 recommendations 精确 schema；验证合法父类可被本地接收，以及网页 assignments 封装、额外顶层/行字段、非法目录、原生身份、重复及缺失身份均不产生部分计划或真实书签写入。所有网络响应为内存模拟，不调用真实模型或读取真实 Key/书签。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:05–09:06，npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node 测试）；npm run test:unit 返回 0（Chromium/Firefox 双构建、8 个文件共 122 项 Vitest 全通过）；git diff --check 通过。未下载或运行本地 Playwright；本机忽略目录 artifacts/day04-check.log 和 artifacts/day04-unit.log 保留命令输出。
+- **同步流程**：启动工作区干净、fetch 后 HEAD 与 origin/main 一致，今日无既有实质开发提交。本轮通过终端语义化提交并执行非交互真实 push，执行后单独核对远端 main、origin/main 与本地 HEAD，不把 dry-run 或接口授权当推送成功。
+- **遗留问题**：网页 Prompt 复用按 Day 5 实现，本次不推进；测试验证请求与协议保护，不证明真实模型分类准确率提升。
+
 ## 2026-12-11 — Day 3：分离 Popup 自动保存门槛
 
 - **实质改动**：policy.ts 提取纯函数 decideAutoSave，Popup 和后台 QUICK_SAVE 共用自动保存目标判定；QuickJob.recommendation 增加可选 autoSaveBlockReason，区分 CLASSIFICATION_FALLBACK 与 SCORE_BELOW_AUTOSAVE，并在后台推荐及成功自动保存时记录。分类建议与自动保存诊断独立，不将自动保存评分拦截写成分类兜底原因。

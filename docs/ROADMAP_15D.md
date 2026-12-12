@@ -50,7 +50,7 @@
   - 【单测要求】0.93 分类可采纳但自动保存拦截；0.95 等值；手动确认不套用自动门槛；后台仍校验目标。
   - 【预期 Commit 信息】refactor(fallback): separate autosave decisions [Day 03]。
 
-- [ ] Day 4: 统一 API 分类 Prompt 语义
+- [x] Day 4: 统一 API 分类 Prompt 语义
   - 【目标模块】ai.ts 及请求协议测试（30–45 分钟）。
   - 【核心改动】A/B 共用主要用途、合法父类、跨领域不自动拒分等规则；保持 recommendations 封装。
   - 【单测要求】Mock 请求检查规则、短编号与安全限制，响应不得偷偷增加字段；不调用真实模型。
