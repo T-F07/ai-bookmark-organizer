@@ -56,7 +56,7 @@
   - 【单测要求】Mock 请求检查规则、短编号与安全限制，响应不得偷偷增加字段；不调用真实模型。
   - 【预期 Commit 信息】refactor(ai): share classification prompt rules [Day 04]。
 
-- [ ] Day 5: 网页映射复用分类规则
+- [x] Day 5: 网页映射复用分类规则
   - 【目标模块】organize.ts、公共规则出口和 web Vitest（30–45 分钟）。
   - 【核心改动】复用 Day 4 语义，保留 taskId/version/batch/assignments；草案与映射仍分级脱敏。
   - 【单测要求】资料包含规则；API envelope、错任务/版本、跨批编号仍拒绝。

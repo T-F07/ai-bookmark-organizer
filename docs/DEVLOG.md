@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-13 — Day 5：网页映射复用分类规则
+
+- **实质改动**：src/organize.ts 的 A/B 网页分类资料复用 Day 4 的 CLASSIFICATION_RULES，保持主要用途、合法父类和跨领域不自动拒分语义一致；明确禁止创建/改名/删除目录、附加理由或额外字段。继续使用 taskId/version/batch/assignments，未混入 API recommendations 封装，未改接收器校验规则。
+- **隐私与保护**：A 草案资料仍只含标题与域名，不套用分类 schema；映射资料保留 URL 脱敏和 strictPrivacy 查询参数清理。b*/f*、全局编号、任务/草案版本、批次和重放校验均保留，预览资料生成与结果接收不创建或移动书签。不改变目录锁定、阈值、备份下载门禁及回滚，扩展仍 v0.5.1，流程规范 v0.1。
+- **新增单测**：tests/vitest/web.test.mjs 新增 17 项，覆盖 A/B 规则复用、映射精确 schema、普通/严格隐私、草案分级脱敏；API envelope、错任务、旧版本、跨批编号、前导零与额外字段均拒绝且保持任务/树不变；乱序批次沿用全局短编号，重放拒绝、全部批次完成后才预览。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:02–09:03，npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、8 个文件共 139 项 Vitest）；git diff --check 通过。只使用合成书签树，未读取真实书签或 Key、未调用付费模型、未下载/运行本地 Playwright。本机忽略目录 artifacts/day05-check.log 与 artifacts/day05-unit.log 保留最终门禁输出。
+- **环境排查**：首次写入使用的 python 命令指向 Windows 占位程序，未执行编辑；通过 git diff 和测试数量发现后改用 PowerShell 写入，核对源码/测试 diff，再重新运行两项完整门禁，以上结果均来自实际变更后的运行。
+- **同步流程**：起始工作区干净、fetch 后本地与 origin/main 一致，今日无既有开发提交。显式暂存本轮四个文件，终端语义化提交、非交互真实 push 后另行核对 HEAD、origin/main 与远端 main，不将 dry-run 当推送成功。
+- **遗留问题**：未测试真实模型分类准确率；JSON 容错继续按 Day 6 实施，本轮不推进下一日。
 ## 2026-12-12 — Day 4：统一 API 分类 Prompt 语义
 
 - **实质改动**：src/ai.ts 提取 CLASSIFICATION_RULES 和共用 classificationPrompt；B（含 Quick 推荐）及 A 锁定草案后的分类请求复用同一语义与 recommendations JSON 封装。明确按主要用途分类、优先合适具体类但允许已给定合法父类、跨领域本身不构成拒分理由，信息不足或同样合适且无法确定主要用途时才标记模糊。评分仍是匹配强弱而非统计概率，不得为绕过门槛抬分。
