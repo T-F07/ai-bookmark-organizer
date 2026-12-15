@@ -2,14 +2,14 @@ import { fingerprintInventory, scanTree, selectBookmarks } from './bookmarks.js'
 import { AIError, CLASSIFICATION_RULES, classify } from './ai.js';
 import { moveIntent, snapshotHtml } from './backup.js';
 import { assertLockedMove, assertUrlPrivacy, createAliases, createLockedPolicy, exclusionMatcher, sanitizeUrl, validateRecommendations } from './policy.js';
-import { acceptLibraryAssignments, validateLibraryAssignments, validateLibraryPlan, object, keys } from './build-library.js';
+import { normalizeJsonText, acceptLibraryAssignments, validateLibraryAssignments, validateLibraryPlan, object, keys } from './build-library.js';
 import { CoreStore, createSnapshot } from './storage.js';
 import type { BookmarkNode, Inventory, LibraryPlan, OrganizeTask, Scope, Settings } from './types.js';
 
 export function parseWebResult(text: unknown): Record<string, unknown> {
   if (typeof text !== 'string' || text.length > 2_000_000) throw new Error('粘贴结果为空或过大。');
-  const clean=text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
-  try { return object(JSON.parse(clean)); } catch { throw new Error('请输入完整 JSON 对象，不接受 HTML 或可执行代码。'); }
+
+  try { return object(JSON.parse(normalizeJsonText(text, 2_000_000))); } catch { throw new Error('请输入完整 JSON 对象，不接受 HTML 或可执行代码。'); }
 }
 function webContext(task: OrganizeTask, tree: Inventory) {
   const ids=task.batches.flatMap(b=>b.ids), selected=ids.map(id=>tree.bookmarks.find(b=>b.id===id)!);

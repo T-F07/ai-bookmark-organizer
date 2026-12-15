@@ -62,7 +62,7 @@
   - 【单测要求】资料包含规则；API envelope、错任务/版本、跨批编号仍拒绝。
   - 【预期 Commit 信息】refactor(ai): align web classification protocol [Day 05]。
 
-- [ ] Day 6: 受限 JSON 清理
+- [x] Day 6: 受限 JSON 清理
   - 【目标模块】既有 ai.ts/organize.ts 解析器和纯函数测试（45–60 分钟）。
   - 【核心改动】统一 BOM、空白、完整代码块处理；保持大小限制。不使用 eval，不补缺失 ID，不自动闭合截断 JSON。
   - 【单测要求】合法对象可读；HTML、尾随内容、截断、超限拒绝；各路线保持 envelope 校验。

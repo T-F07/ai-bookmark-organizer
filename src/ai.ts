@@ -1,4 +1,4 @@
-import { libraryMoves, unchanged, validateLibraryPlan, validateLibraryAssignments, object, keys, folderTitle } from './build-library.js';
+import { normalizeJsonText, libraryMoves, unchanged, validateLibraryPlan, validateLibraryAssignments, object, keys, folderTitle } from './build-library.js';
 import type { LibraryAPI } from './build-library.js';
 import type { CoreStore } from './storage.js';
 import type { OrganizeTask } from './types.js';
@@ -92,7 +92,7 @@ export async function callAI(settings: Settings, key: string, input: unknown, si
     const envelope = JSON.parse(raw) as { choices?: { finish_reason?: string; message?: { content?: string } }[] };
     const choice = envelope.choices?.[0];
     if (!choice?.message?.content || choice.finish_reason === 'length') throw new Error();
-    const content = choice.message.content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    const content = normalizeJsonText(choice.message.content, 1024 * 1024);
     const result = JSON.parse(content) as Record<string, unknown>;
     if (!result || Array.isArray(result) || Object.keys(result).length !== 1 || !Array.isArray(result.recommendations)) throw new Error();
     return result.recommendations;

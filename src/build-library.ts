@@ -15,6 +15,16 @@ export const object = (v: unknown): Record<string, unknown> => {
   return v as Record<string, unknown>;
 };
 export const keys = (v: Record<string, unknown>, allowed: string[]) => { if (Object.keys(v).some(k => !allowed.includes(k))) throw new Error('方案含未知字段。'); };
+// Strip only surrounding whitespace/BOM and one complete JSON/plain code block.
+// Check the original size first; never repair JSON, identities or truncated output.
+export function normalizeJsonText(value: unknown, maxChars: number): string {
+  if (!Number.isSafeInteger(maxChars) || maxChars < 1 || typeof value !== 'string' || value.length > maxChars) throw new Error('JSON input is invalid or too large.');
+  const clean = value.trim();
+  if (!clean.startsWith('```')) return clean;
+  const block = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/i.exec(clean);
+  if (!block) throw new Error('Expected one complete JSON code block.');
+  return block[1]!.trim();
+}
 export function folderTitle(v: unknown): string {
   if (typeof v !== 'string' || !v.trim() || v.trim().length > 100 || /[\x00-\x1f]/.test(v)) throw new Error('目录名称需为 1～100 个有效字符。');
   return v.trim();

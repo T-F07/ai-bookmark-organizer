@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-14 — Day 6：受限 JSON 清理
+
+- **实质改动**：在既有 build-library.ts 增加纯函数 normalizeJsonText，API 模型内容与网页粘贴解析共用；仅清理首尾空白/BOM，或移除一层完整的 json/无语言代码块（围栏独立成行，支持 LF/CRLF 和 JSON 大小写）。不执行代码、不补身份、不闭合截断 JSON，不接受单边围栏、其他语言标签、HTML 或围栏前后夹带内容。
+- **边界与保护**：先检查原始长度再清理，网页原始 2,000,000 字符限制与 API 外层流式响应 1 MiB 字节限制保留，API 内容另受同级字符上限约束。后续仍 JSON.parse 并执行对象、recommendations/assignments 封装、任务版本和 b*/f* 身份验证；finish_reason=length 继续拒绝。目录锁定、阈值、隐私、预览、备份和回滚不变；扩展保持 v0.5.1、规范 v0.1。
+- **新增单测**：tests/vitest/json-normalization.test.mjs 共 37 项，覆盖 BOM/空白、完整普通/JSON 代码块、多语/字符串中的反引号、单边/多块围栏、HTML/尾随内容/截断、无效类型、原始大小边界与传输截断。A/B 网页草案/映射包装正常接收；清理后 API envelope、旧版本、缺失身份和额外字段仍被拒绝，任务和合成书签树无部分写入。
+- **实际门禁**：本机 America/Los_Angeles 当日约 19:25，npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、9 个文件共 176 项 Vitest）；git diff --check 通过。未读取真实书签或 Key，未调用付费模型，未下载/运行本地 Playwright。本机忽略目录 artifacts/day06-check.log、artifacts/day06-unit.log 保留输出。
+- **调度与同步**：本次在 19:23 PST 才收到唤醒，晚于计划 09:00；仅记录观察，不推断延迟原因。启动工作区干净，fetch 后与 origin/main 一致，今日无既有开发提交。显式暂存本轮文件，终端语义化提交、非交互真实 push 后独立核对远端 main、origin/main 和本地 HEAD，不把 dry-run 当成功。
+- **遗留问题**：JSON 清理不提高或证明模型分类准确率；空列表与无效输出安全降级按 Day 7 实施，本轮不提前推进。
+
 ## 2026-12-13 — Day 5：网页映射复用分类规则
 
 - **实质改动**：src/organize.ts 的 A/B 网页分类资料复用 Day 4 的 CLASSIFICATION_RULES，保持主要用途、合法父类和跨领域不自动拒分语义一致；明确禁止创建/改名/删除目录、附加理由或额外字段。继续使用 taskId/version/batch/assignments，未混入 API recommendations 封装，未改接收器校验规则。
