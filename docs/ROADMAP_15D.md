@@ -74,7 +74,7 @@
   - 【单测要求】空列表零网络；缺项、非 JSON、空响应零写入，错误可见。
   - 【预期 Commit 信息】fix(ai): fail safely on empty or invalid results [Day 07]。
 
-- [ ] Day 8: 草案目录名校验
+- [x] Day 8: 草案目录名校验
   - 【目标模块】build-library.ts 的 folderTitle/plan 校验（30–45 分钟）。
   - 【核心改动】处理空白、控制字符、超长和仅不可见字符；只校验拟建草案，不能改名真实目录，不照搬 Windows 文件名限制。
   - 【单测要求】非法名称拒绝；多语、emoji、浏览器允许标点保留；同父规范化重名被发现。

@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-16 — Day 8：草案目录名校验
+
+- **实质改动**：build-library.ts 的 folderTitle 明确拒绝非字符串、空白、C0/C1 控制字符、仅含 Unicode 默认可忽略字符/空白/盲文空格的名称；保留既有 trim 与 100 个 UTF-16 单元长度上限。同父草案重名比较采用 NFC，发现预组合/组合字符等规范等价名称，返回名称本身不强制 NFC 改写。
+- **范围与保护**：仅校验拟建草案/容器及既有调用该函数的模型主题，不读取或改名真实目录。多语、emoji（含 ZWJ）、浏览器允许的标点、CON/NUL 等继续允许，不套用 Windows 文件名规则；不同父级、大小写及兼容字符不擅自合并。目录锁定、b*/f*、版本、隐私、预览、备份和回滚不变，扩展保持 v0.5.1、流程规范 v0.1。
+- **新增单测**：tests/vitest/folder-names.test.mjs 共 44 项，覆盖空白/不可见/控制字符、100 单元及超长边界、六种语言与 emoji/标点保留、同父 trim/NFC 重名、不同父与大小写/兼容字符区分、输入不变性。网页草案非法名称及重复草案编辑均保持任务版本/原方案和合成原生树不变，零目录创建。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:01，npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、11 个文件共 245 项 Vitest）；git diff --check 通过。仅使用合成树，未读取真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。本机忽略目录 artifacts/day08-check.log、artifacts/day08-unit.log 保留输出。
+- **同步流程**：启动时间 09:00 PST，工作区干净，fetch 后 HEAD 与 origin/main 一致，今日无既有实质开发提交。显式暂存本轮四个文件，终端语义化提交、非交互真实 push 后独立核对远端 main、origin/main 与 HEAD，不把 dry-run 当成功。
+- **遗留问题**：规范化检测仅 NFC，不做大小写折叠、兼容字符合并或真实目录整理；显式草案合并保护按 Day 9 实施，本轮不提前推进。
+
 ## 2026-12-15 — Day 7：空列表与无效输出安全降级
 
 - **实质改动**：classify 收到空书签列表直接返回空 moves，不发模型请求。既有 build-library.ts 增加 assertAnalysisInput，API A/B、网页资料生成/接收与 A 共享接收器共用；持久化任务没有批次、含空批次、A 别名库存为空或批次没有可匹配别名时明确报错，避免空集合 every 判断误进 preview 或发送空模型请求。

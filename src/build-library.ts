@@ -25,9 +25,12 @@ export function normalizeJsonText(value: unknown, maxChars: number): string {
   if (!block) throw new Error('Expected one complete JSON code block.');
   return block[1]!.trim();
 }
+// Only proposed names pass here; existing browser folders are never renamed.
 export function folderTitle(v: unknown): string {
-  if (typeof v !== 'string' || !v.trim() || v.trim().length > 100 || /[\x00-\x1f]/.test(v)) throw new Error('目录名称需为 1～100 个有效字符。');
-  return v.trim();
+  if (typeof v !== 'string' || /\p{Cc}/u.test(v)) throw new Error('目录名称需为 1～100 个有效字符。');
+  const title = v.trim();
+  if (!title || title.length > 100 || !title.replace(/[\s\p{Default_Ignorable_Code_Point}\u2800]/gu, '')) throw new Error('目录名称需为 1～100 个有效字符。');
+  return title;
 }
 // Shared input contract: future paste adapters call these validators, never the AI client.
 export function validateLibraryPlan(raw: unknown, taskId: string, version: number): LibraryPlan {
@@ -51,7 +54,7 @@ export function validateLibraryPlan(raw: unknown, taskId: string, version: numbe
       if (parent.parentId !== null && !byId.has(parent.parentId)) throw new Error('目录父编号不存在。');
       parent = parent.parentId === null ? undefined : byId.get(parent.parentId);
     }
-    const sibling = JSON.stringify([f.parentId, f.title]);
+    const sibling = JSON.stringify([f.parentId, f.title.normalize('NFC')]);
     if (siblings.has(sibling)) throw new Error('同一父目录下不能有同名草案。'); siblings.add(sibling);
   }
   return { taskId, version, folders, fallbackId: p.fallbackId };
