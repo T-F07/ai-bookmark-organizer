@@ -2,7 +2,7 @@ import { fingerprintInventory, scanTree, selectBookmarks } from './bookmarks.js'
 import { AIError, CLASSIFICATION_RULES, classify } from './ai.js';
 import { moveIntent, snapshotHtml } from './backup.js';
 import { assertLockedMove, assertUrlPrivacy, createAliases, createLockedPolicy, exclusionMatcher, sanitizeUrl, validateRecommendations } from './policy.js';
-import { normalizeJsonText, acceptLibraryAssignments, validateLibraryAssignments, validateLibraryPlan, object, keys } from './build-library.js';
+import { assertAnalysisInput, normalizeJsonText, acceptLibraryAssignments, validateLibraryAssignments, validateLibraryPlan, object, keys } from './build-library.js';
 import { CoreStore, createSnapshot } from './storage.js';
 import type { BookmarkNode, Inventory, LibraryPlan, OrganizeTask, Scope, Settings } from './types.js';
 
@@ -19,6 +19,7 @@ function webContext(task: OrganizeTask, tree: Inventory) {
   return {aliases,plan};
 }
 export async function webPackages(store: CoreStore, api: BookmarkAPI, task: OrganizeTask, locale='en'): Promise<string[]> {
+  assertAnalysisInput(task);
   if(task.source!=='web' || !task.web || !['taxonomy','analysis'].includes(task.phase)) throw new Error('当前阶段不需要网页版资料包。');
   if(!(await store.listSnapshots()).some(s=>s.taskId===task.id))throw new Error('本地快照不可用。');
   const tree=scanTree(await api.getTree());if(await fingerprintInventory(tree)!==task.baseline)throw new Error('书签已变化，请重新开始任务。');
@@ -39,7 +40,7 @@ export async function webPackages(store: CoreStore, api: BookmarkAPI, task: Orga
   });
 }
 export async function acceptWebResult(store: CoreStore,api: BookmarkAPI,id:string,text:unknown):Promise<OrganizeTask>{
-  const task=await store.getTask(id);if(task.source!=='web'||!task.web)throw new Error('任务不是网页版分析路线。');
+  const task=await store.getTask(id);assertAnalysisInput(task);if(task.source!=='web'||!task.web)throw new Error('任务不是网页版分析路线。');
   const tree=scanTree(await api.getTree());if(await fingerprintInventory(tree)!==task.baseline)throw new Error('书签已变化，请重新开始任务。');
   const raw=parseWebResult(text),version=task.library?.version??task.web.version;
   if(task.phase==='taxonomy' && task.library){
@@ -109,6 +110,7 @@ export async function startTask(store: CoreStore, api: BookmarkAPI, settings: Se
 }
 
 export async function analysisStep(store: CoreStore, api: BookmarkAPI, task: OrganizeTask, key: string, signal: AbortSignal): Promise<OrganizeTask> {
+  assertAnalysisInput(task);
   const inventory = scanTree(await api.getTree());
   if (await fingerprintInventory(inventory) !== task.baseline) throw new Error('书签在备份后发生变化。请结束此分析任务，再重新备份分析。');
   const ready = task.batches.filter(batch => batch.state === 'pending' && batch.retryAt <= Date.now()).slice(0, task.settings.concurrency);

@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-15 — Day 7：空列表与无效输出安全降级
+
+- **实质改动**：classify 收到空书签列表直接返回空 moves，不发模型请求。既有 build-library.ts 增加 assertAnalysisInput，API A/B、网页资料生成/接收与 A 共享接收器共用；持久化任务没有批次、含空批次、A 别名库存为空或批次没有可匹配别名时明确报错，避免空集合 every 判断误进 preview 或发送空模型请求。
+- **失败行为与保护**：保持无效输出为失败/未完成批次，不补齐丢失身份、不生成全量兜底 moves；沿用既有错误可见性、退避和最多三次重试、有效重试恢复流程。错误阻断任务继续，后台既有 catch 仍负责记录任务错误。b*/f*、版本、目录锁定、隐私、预览、备份和回滚不变；扩展保持 v0.5.1，流程规范 v0.1。
+- **新增单测**：tests/vitest/fail-safe.test.mjs 共 25 项，覆盖直接空分类、A 主题/分类空别名或无匹配映射、A/B 无批次/空批次的 API/网页阻断；空 HTTP body、空 content、非 JSON、空结果、缺行、缺评分均不生成部分 moves 或兜底结果。验证错误可见、退避期间零额外请求、三次失败后停止、有效重试恢复且零原生书签写入。
+- **实际门禁**：本机 America/Los_Angeles 当日约 17:55，最后一轮 npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、10 个文件共 201 项 Vitest）；git diff --check 通过。只使用合成树和模拟网络/测试凭据，未读取真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。本机忽略目录 artifacts/day07-check.log、artifacts/day07-unit.log 保留最终输出。
+- **调度与同步**：本次于 17:52 PST 才收到唤醒，晚于计划 09:00，不推断延迟原因。启动工作区干净、fetch 后 HEAD 与 origin/main 一致，今日无既有开发提交。显式暂存本轮文件、终端语义化提交、非交互真实 push 后另行核对 HEAD、origin/main 与远端 main，不把 dry-run 当成功。
+- **遗留问题**：未评估真实分类准确率；草案目录名校验按 Day 8 实施，本轮不提前推进。
+
 ## 2026-12-14 — Day 6：受限 JSON 清理
 
 - **实质改动**：在既有 build-library.ts 增加纯函数 normalizeJsonText，API 模型内容与网页粘贴解析共用；仅清理首尾空白/BOM，或移除一层完整的 json/无语言代码块（围栏独立成行，支持 LF/CRLF 和 JSON 大小写）。不执行代码、不补身份、不闭合截断 JSON，不接受单边围栏、其他语言标签、HTML 或围栏前后夹带内容。

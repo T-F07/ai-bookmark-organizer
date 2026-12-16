@@ -120,9 +120,15 @@ export async function editLibrary(store: CoreStore, id: string, raw: unknown, lo
     task.phase = lock ? 'analysis' : 'draft'; task.status = lock && task.source !== 'web' ? 'active' : 'paused'; task.error = null;
   });
 }
-// Shared complete-result adapter for API orchestration or future structured JSON input.
+// Empty tasks must not reach completion checks or model requests.
+export function assertAnalysisInput(task: OrganizeTask): void {
+  const mappedIds = task.library ? new Set(Object.values(task.library.aliases)) : null;
+  if (!task.batches.length || task.batches.some(batch => !batch.ids.length) || mappedIds && (!mappedIds.size || task.batches.some(batch => !batch.ids.some(id => mappedIds.has(id))))) throw new Error('任务没有可分析的书签，请结束后重新开始。');
+}
+// Shared complete-result adapter for API orchestration or structured JSON input.
 export async function acceptLibraryAssignments(store: CoreStore, api: Pick<LibraryAPI, 'getTree'>, id: string, raw: unknown): Promise<OrganizeTask> {
   const task = await store.getTask(id), a = task.library;
+  assertAnalysisInput(task);
   if (!a?.locked || !a.plan || task.phase !== 'analysis') throw new Error('先锁定当前草案。');
   const tree = scanTree(await api.getTree());
   if (await fingerprintInventory(tree) !== task.baseline) throw new Error('书签已变化，不能接受旧结果。');
