@@ -59,6 +59,21 @@ export function validateLibraryPlan(raw: unknown, taskId: string, version: numbe
   }
   return { taskId, version, folders, fallbackId: p.fallbackId };
 }
+// Explicit draft-only merge. Persist through editLibrary to invalidate mappings.
+export function mergeLibraryPlan(raw: LibraryPlan, sourceId: string, targetId: string): LibraryPlan {
+  const plan = validateLibraryPlan(raw, raw.taskId, raw.version);
+  const source = plan.folders.find(folder => folder.id === sourceId);
+  const target = plan.folders.find(folder => folder.id === targetId);
+  if (!source || !target) throw new Error('目录编号不存在。');
+  if (sourceId === plan.fallbackId) throw new Error('必须保留一个一级待核对目录。');
+  let ancestor: DraftFolder | undefined = target;
+  while (ancestor) {
+    if (ancestor.id === sourceId) throw new Error('去向必须位于被移除目录之外。');
+    ancestor = plan.folders.find(folder => folder.id === ancestor!.parentId);
+  }
+  const folders = plan.folders.filter(folder => folder.id !== sourceId).map(folder => folder.parentId === sourceId ? { ...folder, parentId: targetId } : folder);
+  return validateLibraryPlan({ ...plan, folders }, plan.taskId, plan.version);
+}
 export function validateLibraryAssignments(raw: unknown, plan: LibraryPlan, expected: string[]): LibraryAssignment[] {
   const p = object(raw); keys(p, ['taskId', 'version', 'assignments']);
   if (p.taskId !== plan.taskId || p.version !== plan.version) throw new Error('分类结果任务或草案版本已失效。');

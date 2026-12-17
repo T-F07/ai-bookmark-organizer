@@ -1,6 +1,7 @@
 import { initializeLanguage, tr, localizeError, localizeNotice, onLanguageChanged, getLanguage } from './i18n.js';
 import { endpointFor, PROVIDERS } from './ai.js';
 import { waitForDownload } from './backup.js';
+import { mergeLibraryPlan } from './build-library.js';
 import { decideAutoSave, partnerConfig } from './policy.js';
 import type { LibraryPlan, NativeNotice, OrganizeTask, Position, QuickJob, Scope, Settings } from './types.js';
 
@@ -320,14 +321,16 @@ async function organizerPage(): Promise<void> {
       parent.value = folder.parentId ?? ''; parent.disabled = !editable || folder.id===editedPlan!.fallbackId; parent.addEventListener('change',()=>{folder.parentId=parent.value||null;}); cell(parent);
       const target = document.createElement('select'); choices(target,editedPlan!.folders.filter(f=>f.id!==folder.id).map(f=>({id:f.id,path:f.title}))); target.value=editedPlan!.fallbackId; target.disabled=!editable || folder.id===editedPlan!.fallbackId; target.setAttribute('aria-label',folder.id+tr(' 删除或合并去向')); cell(target);
       const tools = document.createElement('div'); tools.className='actions';
-      for (const label of [tr('合并'),tr('删除')]) {
+      for (const merge of [true,false]) {
+        const label = merge ? tr('合并') : tr('删除');
         const action = document.createElement('button'); action.type='button'; action.className='secondary'; action.textContent=label; action.disabled=!editable || folder.id===editedPlan!.fallbackId;
-        action.addEventListener('click',()=>{
+        action.addEventListener('click',()=>safely(async()=>{
           const descendants = new Set([folder.id]); for(const item of editedPlan!.folders) if(item.parentId===folder.id)descendants.add(item.id);
           if(descendants.has(target.value)) {status(tr('去向必须位于被移除目录之外。'),'error');return;}
+          const next = merge ? mergeLibraryPlan(editedPlan!,folder.id,target.value) : { ...editedPlan!, folders: editedPlan!.folders.filter(f=>!descendants.has(f.id)) };
           if(!confirm(label+tr('该目录及其子目录？去向：')+target.selectedOptions[0]?.textContent+tr('。旧分类会清空，全部书签重新分析。')))return;
-          editedPlan!.folders=editedPlan!.folders.filter(f=>!descendants.has(f.id)); drawDraft();
-        }); tools.append(action);
+          editedPlan=next; drawDraft();
+        })); tools.append(action);
       }
       cell(tools); fragment.append(row);
     }
