@@ -86,7 +86,7 @@
   - 【单测要求】同名不同父级、子目录迁移、兜底保护、循环/超深、版本失效。
   - 【预期 Commit 信息】refactor(planner): validate explicit draft merges [Day 09]。
 
-- [ ] Day 10: 重复 URL 与身份回归
+- [x] Day 10: 重复 URL 与身份回归
   - 【目标模块】bookmarks.ts/policy.ts 现有行为和测试（30–45 分钟）。
   - 【核心改动】明确同 URL 不同原生 ID 是不同书签，不自动去重/删除；补齐重复身份拒绝。
   - 【单测要求】同 URL 两条均映射；重复 b* 拒绝；功能参数不同不混合；重复原生 ID 坏树停止。
