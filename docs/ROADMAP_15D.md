@@ -92,7 +92,7 @@
   - 【单测要求】同 URL 两条均映射；重复 b* 拒绝；功能参数不同不混合；重复原生 ID 坏树停止。
   - 【预期 Commit 信息】test(bookmarks): cover duplicate bookmark identities [Day 10]。
 
-- [ ] Day 11: 失效书签与外部改动
+- [x] Day 11: 失效书签与外部改动
   - 【目标模块】organize/build-library 既有 fingerprint 门禁与故障测试（30–60 分钟）。
   - 【核心改动】补强源消失、目标被删/托管、分析后外部移动的明确阻断，不猜目标或重建目录。
   - 【单测要求】冲突均零额外写入，原始基线保留，恢复不产生重复节点。

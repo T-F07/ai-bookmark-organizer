@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-19 — Day 11：失效书签与外部改动
+
+- **实质增量**：tests/vitest/stale-plans.test.mjs 新增 18 项故障回归，验证 organize/build-library 既有 fingerprint 门禁与断点恢复；场景全部符合要求，本轮无需修改业务源码。
+- **冲突覆盖**：A/B × 分析/执行阶段分别覆盖源书签消失、目标被删、目标转托管、源被用户移动。分析同时检查 API 入口（零模型请求）与网页接收器拒绝旧结果，执行检查重复尝试仍拒绝且零额外 create/move/remove。A 执行测试在合法创建自有草案目录后删除/托管实际映射目标，确认不会猜位置或重建目录；所有场景保留原始快照、baseline 与未完成状态，不覆盖外部变化。
+- **恢复覆盖**：仅在测试中手动精确恢复合成树的外部移动，再用新 CoreStore 重载持久化任务；A/B 均只对每个计划书签移动一次，原生 ID 唯一，不重复创建目录、不删除节点，原始快照和 baseline 保留。未增加真实书签自动恢复或猜测目标行为。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:04，npm run check 返回 0（TypeScript、Chromium 构建、全量 87 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、14 个文件共 299 项 Vitest）；git diff --check 通过。仅使用合成树、模拟请求和测试凭据，未读取真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。本机忽略目录 artifacts/day11-check.log、artifacts/day11-unit.log 保留输出。
+- **同步流程**：09:02 PST 唤醒核对，起始工作区干净、fetch 后本地与 origin/main 一致，今日无既有开发提交。显式暂存本轮测试及两份进度文档，终端语义化提交、非交互真实 push 后独立核对 HEAD、origin/main 与远端 main，不把 dry-run 当成功。本提交有实质故障测试增量，不是普通文档或环境验收提交。
+- **边界与遗留**：扩展继续 v0.5.1、流程规范 v0.1；目录锁定、b*/f*、隐私、预览、备份和回滚引擎不变。测试证明已覆盖场景的保护，不证明真实模型准确率；预览短原因展示按 Day 12 实施，本轮不提前推进。
+
 ## 2026-12-18 — Day 10：重复 URL 与身份回归
 
 - **实质增量**：tests/vitest/bookmark-identities.test.mjs 新增 20 项回归。核验 bookmarks.ts/policy.ts 已按原生 ID 区分书签，同 URL 不同 ID 是独立书签，短编号按输入身份绑定而非按 URL 去重；现有行为符合要求，本轮不修改业务源码，不新增自动去重/删除功能。
