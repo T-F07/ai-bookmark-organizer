@@ -45,7 +45,7 @@
   <section class="settings-card preview-card">
     <section id="web-panel" class="web-panel" hidden><h2>网页版 AI 辅助分析</h2><p id="web-stage" class="muted"></p><p class="notice">资料仍会交给你选择的网页版服务。请先查看其隐私政策，不要上传原始完整备份。插件只执行校验通过的方案。</p><label>资料批次<select id="web-parts"></select></label><label>脱敏指令与数据<textarea id="web-instructions" rows="6" readonly></textarea></label><div class="actions"><button id="web-copy" type="button">一键复制完整指令与数据</button><button id="web-export" type="button" class="secondary">导出全部资料 TXT</button></div><p class="muted">草案阶段请依次发送所有部分，再让 AI 返回一个全局草案；分类阶段每个批次各返回一个 JSON。</p><label>粘贴网页版 AI 的 JSON 结果<textarea id="web-result" rows="6" maxlength="2000000" spellcheck="false"></textarea></label><button id="web-accept" type="button">校验并生成预览</button><p id="web-feedback" role="status" aria-live="polite" class="muted"></p></section>
     <div class="section-heading preview-heading"><div><h2>分类预览</h2><p class="muted">核对每条建议，再执行原地移动。</p></div><span class="subtle-badge">保留原始添加时间</span></div>
-    <div class="table-wrap"><table><thead><tr><th scope="col">书签</th><th scope="col">原文件夹</th><th scope="col">建议位置</th><th scope="col">评分</th><th scope="col">状态</th></tr></thead><tbody id="preview"></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">书签</th><th scope="col">原文件夹</th><th scope="col">建议位置</th><th scope="col">最终位置</th><th scope="col">评分</th><th scope="col">分类原因</th><th scope="col">状态</th></tr></thead><tbody id="preview"></tbody></table></div>
     <div class="actions pagination"><button id="previous" type="button" class="secondary">← 上一页</button><span id="page-info" class="muted"></span><button id="next" type="button" class="secondary">下一页 →</button></div>
   </section>
 </main>

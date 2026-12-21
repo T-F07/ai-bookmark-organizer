@@ -2,6 +2,14 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-21 — Day 12：预览展示建议、最终位置和短原因
+
+- **实质改动**：ui.ts 预览分别展示原位置、推荐位置和最终位置，按已存 fallbackReason 显示采纳建议、模型模糊、低于分类门槛或模型选择待核对；无诊断的旧任务显示未记录，不从评分猜原因。organizer.html 增加最终位置、分类原因表头，locales.json 补齐七个新文案的六语翻译。
+- **单测增量**：tests/organizer-preview.test.mjs 新增 12 项实际编译 ui.js 的 DOM 测试，覆盖 A/B × 六语、推荐/最终路径区分、四种原因、旧任务兼容、101 条分页以及不可信标题仅作 textContent。预览和翻页只允许 GET_STATE/TASK_GET 读取请求，任务不变，不发执行/写入命令。DOM 夹具不等同真实浏览器排版验证。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:05–09:06，npm run check 返回 0（TypeScript、Chromium 构建、全量 99 项 Node，含 12 项新增 DOM）；npm run test:unit 返回 0（Chromium/Firefox 双构建、14 个文件共 299 项 Vitest，含六语字典键及 UI 文案完整性校验）；git diff --check 通过。只使用合成任务/书签与模拟后台，未读取真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。忽略目录 artifacts/day12-check.log 和 artifacts/day12-unit.log 保留输出。
+- **同步流程**：当前 09:03 PST 执行，启动工作区干净、fetch 后 HEAD 与 origin/main 一致，今日无开发提交。早上 06:44 的提前唤醒未开发，本轮按当前日期执行第一个未勾选 Day，不补造前一天提交。显式暂存当日文件、终端语义化提交并非交互真实 push 后独立核对 HEAD、origin/main 与远端 main。
+- **边界与遗留**：扩展保持 v0.5.1、规范 v0.1；目录锁定、b*/f*、版本、隐私、确认/备份顺序和回滚引擎不变。未校准真实模型准确率；回滚保护按 Day 13 执行，本轮不提前推进。
+
 ## 2026-12-19 — Day 11：失效书签与外部改动
 
 - **实质增量**：tests/vitest/stale-plans.test.mjs 新增 18 项故障回归，验证 organize/build-library 既有 fingerprint 门禁与断点恢复；场景全部符合要求，本轮无需修改业务源码。

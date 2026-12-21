@@ -376,7 +376,8 @@ async function organizerPage(): Promise<void> {
       const row = document.createElement('tr');
       const title = positions.find(p => p.id === m.bookmarkId)?.title ?? m.bookmarkId;
       const done = t.applied.some(record => record.id === m.bookmarkId);
-      for (const value of [title, pathFor(m.sourceParentId), pathFor(m.targetFolderId), m.confidence.toFixed(2), m.fallback ? tr('兜底') : t.phase === 'undone' ? tr('已撤销') : done ? tr('已移动') : m.sourceParentId === m.targetFolderId ? tr('保持原位') : tr('待移动')]) {
+      const reason = m.fallbackReason === null ? tr('采纳建议') : m.fallbackReason === 'MODEL_AMBIGUOUS' ? tr('模型标记模糊') : m.fallbackReason === 'SCORE_BELOW_CLASSIFY' ? tr('低于分类门槛') : m.fallbackReason === 'MODEL_CHOSE_REVIEW' ? tr('模型选择待核对') : tr('未记录');
+      for (const value of [title, pathFor(m.sourceParentId), m.recommendedFolderId ? pathFor(m.recommendedFolderId) : tr('未记录'), pathFor(m.targetFolderId), m.confidence.toFixed(2), reason, m.fallback ? tr('兜底') : t.phase === 'undone' ? tr('已撤销') : done ? tr('已移动') : m.sourceParentId === m.targetFolderId ? tr('保持原位') : tr('待移动')]) {
         const cell = document.createElement('td'); cell.textContent = value; row.append(cell);
       }
       fragment.append(row);
