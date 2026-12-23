@@ -2,6 +2,15 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-23 — Day 14：API/网页协议对照回归
+
+- **实质增量**：tests/vitest/protocol-comparison.test.mjs 新增 42 项共同矩阵与交叉对照测试，同组合成书签覆盖 A/B × API/网页。现有实现全部通过，无需修改业务源码。
+- **语义与协议**：四条路径检查 CLASSIFICATION_RULES 共用及输入短编号；正常乱序与低分/模糊结果按原生身份归位，两渠道完整 moves 和 fallbackReason 对照一致。API 仍仅接收 recommendations，网页仍校验 taskId/version/batch/assignments；API 附加任务/版本字段拒绝，网页错任务/版本拒绝，双方封装混用拒绝。
+- **安全场景**：缺项、非法 f99、重复书签身份、模型附带执行 code 字段、单边代码块均不能生成完成计划；完整 BOM/代码块清理后同样保持校验。恶意标题保留在数据消息中，不拼入 API 系统指令，脱敏 URL 保留功能参数并移除跟踪参数和片段。失败时 API 保持未完成并记录批次错误，网页保持原任务不变，所有场景零原生书签写入并保留快照。
+- **实际门禁**：本机 America/Los_Angeles 当日约 09:05–09:06，npm run check 返回 0（TypeScript、Chromium 构建、全量 99 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、16 个文件共 351 项 Vitest）；git diff --check 通过。仅用合成树、模拟网络和测试凭据，未读取真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。忽略目录 artifacts/day14-check.log、artifacts/day14-unit.log 保留输出。
+- **同步流程**：09:04 PST 核对启动，工作区干净、fetch 后 HEAD 与 origin/main 一致，今日无既有开发提交。显式暂存测试及两份进度文档，终端语义化提交并非交互真实 push 后独立核对 HEAD、origin/main 与远端 main。本轮有实质协议测试增量，不是普通文档提交。
+- **边界与遗留**：扩展保持 v0.5.1、流程规范 v0.1；锁定、b*/f*、隐私、预览、备份和回滚不变。测试验证请求隔离与本地协议校验，不证明真实模型会抵御全部注入或具有更高分类准确率。每日幂等门禁归档按 Day 15 实施，本轮不提前推进。
+
 ## 2026-12-22 — Day 13：两阶段撤销保护回归
 
 - **实质增量**：tests/vitest/rollback-protection.test.mjs 新增 10 项既有回滚引擎故障测试；全部场景通过，无需新增引擎或修改业务源码。
