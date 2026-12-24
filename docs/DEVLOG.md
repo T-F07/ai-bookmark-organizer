@@ -2,6 +2,14 @@
 
 倒序记录。每日完成必须有源码/测试增量和门禁证据；纯日志或阻塞说明不推进 ROADMAP。
 
+## 2026-12-24 — Day 15：每日幂等门禁与归档
+
+- **实质增量**：scripts/daily-status.mjs 与 npm run daily:status 固化只读每日状态检查；以 America/Los_Angeles（含夏令时）确定日期和 09:00 开始条件，核对 15 天顺序、勾选、实质源码/测试提交、Roadmap-Day / Dev-Date 与日期日志。今日完成不推进，先前未同步先返回 SYNC_REQUIRED；脏目录、记录冲突、重复开发或缓存远端缺失/分叉返回 BLOCKED。15 天全部完成且缓存同步一致返回 COMPLETE，不制造新业务代码或提交。
+- **单测增量**：tests/daily-status.test.mjs 新增 16 项 Node 测试，仅创建临时合成 Git 仓库，覆盖 Pacific 日界线/夏令时、今日完成与重复运行零写入、仅文档不算完成、日志/checkbox/日期不一致、缺失每日字段、重复 Day、跳日/畸形路线图、用户改动保留、未推送/远端缓存缺失及分叉、15 天结束、仓库不可用、子目录与 CLI 入口。初次定向测试发现临时分支切换删除空 src 目录，已修正夹具创建目录；最终完整门禁全部通过。
+- **实际门禁**：本机当日约 09:04–09:06，npm run check 返回 0（TypeScript、Chromium 构建、全量 115 项 Node）；npm run test:unit 返回 0（Chromium/Firefox 双构建、16 文件共 351 项 Vitest）；git diff --check 通过。输出保存在忽略目录 artifacts/day15-check.log、artifacts/day15-unit.log。未读真实书签或 Key、未调用付费模型、未下载或运行本地 Playwright。
+- **同步与归档流程**：09:02 PST 启动，起始工作区干净、非交互 fetch 后 HEAD 与 origin/main 一致、今日无开发提交；本轮仅推进 Day 15。显式暂存六个当日文件，终端语义化提交带 Roadmap-Day: 15 与 Dev-Date: 2026-12-24，随后非交互真实 push 并独立核对 HEAD、origin/main、远端 main SHA；全部完成后通过任务管理接口停止原定时任务。最终同步及任务停止结果以执行回执为准，本日志不预先替代其成功证据。
+- **边界与遗留**：扩展保持 v0.5.1、流程规范 v0.1，业务源码未改，锁定、b*/f*、隐私、预览、备份及回滚不变。状态命令只审计文件/历史记录，不能证明真实模型准确率或替代测试证据；origin/main 仅读本地缓存，不 fetch/push，不冒称真实远端同步。调度停止依赖任务管理接口，不由脚本修改私有配置。15 天路线图至此完成，不再为每日活跃度产生后续空提交；运行说明归档于 AUTOMATION_SETUP。
+
 ## 2026-12-23 — Day 14：API/网页协议对照回归
 
 - **实质增量**：tests/vitest/protocol-comparison.test.mjs 新增 42 项共同矩阵与交叉对照测试，同组合成书签覆盖 A/B × API/网页。现有实现全部通过，无需修改业务源码。

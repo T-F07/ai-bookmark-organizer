@@ -1,5 +1,19 @@
 # 每日开发如何自动运行
 
+## Day 15 只读状态门禁与归档
+
+在 Git 工作树任意子目录运行 `npm --prefix <仓库根目录> run daily:status`，或在根目录运行 `npm run daily:status`。命令仅读取 Git、ROADMAP 和 DEVLOG，不修改文件、不编码、不暂存、不提交、不 fetch/push，也不操作调度器。内部日期按 America/Los_Angeles（包含夏令时）计算，未到 09:00 返回 BEFORE_START；今日已完成或全部完成优先返回停止状态。
+
+- READY：可开始 `nextDay` 指定的第一个未完成工作包，仍须人工/Agent 遵守全部质量门禁。
+- DONE_TODAY：今日已有实质源码/测试提交与每日字段、勾选、日期日志一致，停止推进。
+- SYNC_REQUIRED：本地存在尚未进入缓存 origin/main 的提交，先核对真实远端并同步，不重复编码。
+- BLOCKED：脏目录、缺失/分叉的远端缓存、勾选/日期日志/提交不一致、重复 Day、缺失每日字段或路线图异常，报告后先处理；退出码为 1。
+- COMPLETE：15 个 Day 的勾选、实质提交与日志均一致，本地与缓存 origin/main 对齐，停止自动推进并通过任务管理接口停用/删除原任务，不制造后续提交。
+
+脚本识别 src 下 TS/JS、scripts 下 mjs 和 tests 下 mjs/TS/JS 的实质文件改动；仅文档或环境验收提交不计完成。兼容已有提交中以空行分隔的 Roadmap-Day / Dev-Date 字段。历史提交审计只能确认记录和改动存在，不能代替实际测试成功证据；该证据仍由 DEVLOG 与门禁输出保留。
+
+`synchronization.cachedOnly` 始终为 true：origin/main 是本地缓存，脚本绝不把缓存一致冒称真实推送成功。每次开发前需独立非交互 fetch，提交后需真实非交互 push，再用 `git ls-remote origin refs/heads/main` 核对远端 SHA 与 HEAD、origin/main。处于本轮尚未提交的合法改动中时 BLOCKED 是预期结果；全部提交并同步后再验收 COMPLETE。下方早期环境/授权说明是历史记录，不代表当前阻塞仍存在。
+
 ## 组成与当前事实
 
 1. 调度器按时间唤醒 Agent；既有本地任务为每天 09:00，本次不擅自改时间或创建重复任务。

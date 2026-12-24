@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "daily:status": "node scripts/daily-status.mjs",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
